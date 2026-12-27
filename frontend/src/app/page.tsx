@@ -149,21 +149,43 @@ export default function HomePage() {
     if (code >= 95) {
       return {
         temp: `${temp}°C`,
-        message: "Chuva forte: evite cachoeiras e trilhas",
+        message: "Chuva forte agora: evite cachoeiras e trilhas",
         Icon: CloudLightning,
         iconColor: "text-amber-300",
         badgeClass: "bg-amber-600/85 border-amber-400/50",
       };
     }
 
-    // Chuva ou garoa (códigos WMO 51 a 82)
-    if (code >= 51) {
+    // Pancadas de chuva (códigos WMO 80 a 82)
+    if (code >= 80) {
       return {
         temp: `${temp}°C`,
-        message: "Dia chuvoso: curta a gastronomia local",
+        message: "Pancadas de chuva agora",
         Icon: CloudRain,
         iconColor: "text-sky-300",
         badgeClass: "bg-sky-600/80 border-sky-400/50",
+      };
+    }
+
+    // Chuva (códigos WMO 61 a 67)
+    if (code >= 61) {
+      return {
+        temp: `${temp}°C`,
+        message: "Chuva agora: curta a gastronomia local",
+        Icon: CloudRain,
+        iconColor: "text-sky-300",
+        badgeClass: "bg-sky-600/80 border-sky-400/50",
+      };
+    }
+
+    // Garoa (códigos WMO 51 a 57)
+    if (code >= 51) {
+      return {
+        temp: `${temp}°C`,
+        message: "Garoa agora em Guapimirim",
+        Icon: CloudRain,
+        iconColor: "text-sky-200",
+        badgeClass: "bg-sky-500/70 border-sky-300/50",
       };
     }
 
