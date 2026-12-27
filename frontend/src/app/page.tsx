@@ -351,6 +351,21 @@ export default function HomePage() {
               </div>
             </motion.form>
 
+            {/* Weather Widget (Mobile) */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7, duration: 0.8 }}
+              className="md:hidden mx-auto flex max-w-full items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-3 rounded-full shadow-2xl"
+            >
+              <WeatherIcon className={`${weatherInfo.iconColor} w-6 h-6 shrink-0`} />
+              <div className="text-left leading-tight">
+                <div className="text-white font-black text-lg leading-none">
+                  {weatherInfo.temp} <span className="text-emerald-200 text-[10px] uppercase tracking-widest font-bold">Guapimirim</span>
+                </div>
+                <div className="text-emerald-50/90 text-[11px] font-medium mt-1">{weatherInfo.message}</div>
+              </div>
+            </motion.div>
 
           </div>
 
