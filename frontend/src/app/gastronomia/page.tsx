@@ -43,7 +43,8 @@ export default function GastronomiaPage() {
     useEffect(() => {
         async function fetchGastronomia() {
             try {
-                const response = await fetch('http://127.0.0.1:8000/api/gastronomia/');
+                const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+                const response = await fetch(`${apiUrl}/api/gastronomia/`);
                 if (!response.ok) throw new Error('Erro ao buscar dados');
                 const data = await response.json();
                 const dadosEmbaralhados = shuffleArray(data);

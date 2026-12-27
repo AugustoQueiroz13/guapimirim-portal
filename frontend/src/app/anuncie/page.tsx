@@ -131,9 +131,10 @@ export default function AnunciePage() {
         }
 
         try {
+            const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
             const url = planoEscolhido === "OURO" 
-                ? 'http://127.0.0.1:8000/api/checkout-ouro/' 
-                : 'http://127.0.0.1:8000/api/cadastros-gratuitos/';
+                ? `${apiUrl}/api/checkout-ouro/` 
+                : `${apiUrl}/api/cadastros-gratuitos/`;
 
             const response = await fetch(url, {
                 method: 'POST',

@@ -11,7 +11,8 @@ export default function PontoDetalhePage() {
 
     useEffect(() => {
         // Busca o ponto específico pelo slug
-        fetch(`http://127.0.0.1:8000/api/turismo/?slug=${params.slug}`)
+        const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+        fetch(`${apiUrl}/api/turismo/?slug=${params.slug}`)
             .then(res => res.json())
             .then(data => setPonto(data[0])); // Pega o primeiro resultado do filtro
     }, [params.slug]);

@@ -4,6 +4,7 @@ import Header from "../../components/Header";
 import { MapPin, Clock, Utensils, ArrowLeft, MessageCircle, ExternalLink, Instagram, Star, Share2 } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { API_URL } from "../../lib/api";
 
 export default function PremiumPageClient({ estabelecimento, slug }: { estabelecimento: any, slug: string }) {
     if (!estabelecimento || !estabelecimento.destaque) {
@@ -20,7 +21,7 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
 
     const formatarUrlImagem = (url: string) => {
         if (!url) return null;
-        return url.startsWith('http') ? url : `http://127.0.0.1:8000${url}`;
+        return url.startsWith('http') ? url : `${API_URL}${url}`;
     };
 
     const fotoPrincipal = formatarUrlImagem(estabelecimento.foto);
@@ -36,31 +37,31 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
 
     const linkVoltar = estabelecimento.tipo_global ? `/${estabelecimento.tipo_global}` : '/';
     const enderecoCompleto = `${estabelecimento.endereco}, ${estabelecimento.bairro}, Guapimirim - RJ`;
-    const urlMapa = `http://googleusercontent.com/maps.google.com/maps?q=${encodeURIComponent(enderecoCompleto)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+    const urlMapa = `https://maps.google.com/maps?q=${encodeURIComponent(enderecoCompleto)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+    const urlAbrirMapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${estabelecimento.nome}, ${enderecoCompleto}`)}`;
+
+    const bannerCategoria =
+        estabelecimento.tipo_global === 'gastronomia'
+            ? '/gastronomia_guapi.jpg'
+            : estabelecimento.tipo_global === 'hospedagem'
+                ? '/hospedagem.jpg'
+                : estabelecimento.tipo_global === 'comercio'
+                    ? '/comercio.jpg'
+                    : '/guapimirim_serra_dos_orgaos.jpg';
 
     return (
         <div className="flex flex-col min-h-screen bg-[#F8FAF9]">
             <Header />
 
             <main className="flex-grow font-sans antialiased text-[#2D3A30]">
-                {/* HERO SECTION PREMIUM */}
-                <header className="relative w-full h-[50vh] min-h-[400px] bg-[#1B3022]">
-                    {fotoPrincipal ? (
-                        <motion.img
-                            initial={{ scale: 1.05 }}
-                            animate={{ scale: 1 }}
-                            transition={{ duration: 1.5 }}
-                            src={fotoPrincipal}
-                            alt={estabelecimento.nome}
-                            className="w-full h-full object-cover opacity-70 mix-blend-overlay"
-                        />
-                    ) : (
-                        <div className="w-full h-full flex items-center justify-center opacity-30">
-                            <Utensils size={80} className="text-white" />
-                        </div>
-                    )}
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#F8FAF9] via-[#F8FAF9]/20 to-transparent"></div>
+                {/* HERO SECTION PREMIUM (Padrão da Categoria) */}
+                <header className="relative w-full h-[38vh] min-h-[300px] bg-[#1B3022] rounded-b-[4rem] shadow-2xl overflow-hidden">
+                    <img
+                        src={bannerCategoria}
+                        alt={estabelecimento.nome}
+                        className="w-full h-full object-cover opacity-40 mix-blend-overlay"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#1B3022]/80 via-transparent to-[#1B3022]"></div>
 
                     {/* Navegação e Compartilhamento */}
                     <div className="absolute top-28 left-0 right-0 max-w-6xl mx-auto px-6 flex justify-between items-center z-20">
@@ -73,12 +74,29 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
                     </div>
                 </header>
 
-                {/* CABEÇALHO DO ESTABELECIMENTO */}
-                <div className="max-w-6xl mx-auto px-6 relative z-30 -mt-24 mb-16">
-                    <div className="bg-white rounded-[2rem] p-8 md:p-12 shadow-xl border border-emerald-50">
-                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+                {/* CABEÇALHO DO ESTABELECIMENTO COM FOTO EM DESTAQUE NÍTIDA */}
+                <div className="max-w-6xl mx-auto px-6 relative z-30 -mt-28 mb-16">
+                    <div className="bg-white rounded-[2.5rem] p-6 md:p-10 shadow-2xl border border-emerald-50">
+                        <div className="flex flex-col lg:flex-row items-center lg:items-center justify-between gap-8">
 
-                            <div className="space-y-4 max-w-2xl">
+                            {/* Foto Principal Nítida do Estabelecimento */}
+                            <div className="w-full sm:w-80 lg:w-72 h-64 lg:h-64 rounded-[2rem] overflow-hidden shadow-xl border-4 border-emerald-50 flex-shrink-0 bg-emerald-50/50 flex items-center justify-center">
+                                {fotoPrincipal ? (
+                                    <motion.img
+                                        initial={{ opacity: 0, scale: 0.96 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ duration: 0.6 }}
+                                        src={fotoPrincipal}
+                                        alt={estabelecimento.nome}
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <Utensils size={64} className="text-emerald-300" />
+                                )}
+                            </div>
+
+                            {/* Informações Principais */}
+                            <div className="space-y-4 flex-1 text-center lg:text-left">
                                 <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-600 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100">
                                     <Star size={12} className="fill-emerald-500" /> Destaque da Cidade
                                 </div>
@@ -91,7 +109,7 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
                                     {estabelecimento.subcategoria || estabelecimento.categoria || estabelecimento.tipo}
                                 </p>
 
-                                <div className="flex flex-wrap gap-3 pt-2">
+                                <div className="flex flex-wrap justify-center lg:justify-start gap-3 pt-2">
                                     {(estabelecimento.faz_entrega || estabelecimento.delivery) && (
                                         <span className="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest">Delivery</span>
                                     )}
@@ -110,7 +128,8 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
                                 </div>
                             </div>
 
-                            <div className="flex flex-col gap-3 w-full md:w-auto">
+                            {/* Botões de Ação */}
+                            <div className="flex flex-col gap-3 w-full lg:w-auto flex-shrink-0">
                                 {estabelecimento.telefone && (
                                     <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-3 bg-emerald-500 text-white px-8 py-4 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20">
                                         <MessageCircle size={18} /> Falar no WhatsApp
@@ -163,16 +182,26 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
                             </div>
                         </div>
 
-                        <div className="bg-white rounded-[2rem] overflow-hidden shadow-lg border border-emerald-50 h-64">
-                            <iframe
-                                src={urlMapa}
-                                width="100%"
-                                height="100%"
-                                style={{ border: 0 }}
-                                allowFullScreen
-                                loading="lazy"
-                                referrerPolicy="no-referrer-when-downgrade"
-                            ></iframe>
+                        <div className="bg-white rounded-[2rem] overflow-hidden shadow-lg border border-emerald-50 flex flex-col">
+                            <div className="h-64 w-full">
+                                <iframe
+                                    src={urlMapa}
+                                    width="100%"
+                                    height="100%"
+                                    style={{ border: 0 }}
+                                    allowFullScreen
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                ></iframe>
+                            </div>
+                            <a
+                                href={urlAbrirMapa}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-4 text-center text-emerald-600 hover:bg-emerald-50 font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 transition-colors border-t border-emerald-50"
+                            >
+                                <MapPin size={14} /> Abrir no Google Maps
+                            </a>
                         </div>
                     </div>
 

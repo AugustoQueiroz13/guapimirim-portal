@@ -1,7 +1,7 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
-from django.conf.urls.static import static
+from django.views.static import serve
 from rest_framework.routers import DefaultRouter
 from api.views import (
     TurismoViewSet, 
@@ -10,6 +10,7 @@ from api.views import (
     ComercioViewSet, 
     HorarioOnibusViewSet,
     CadastroGratuitoViewSet,
+    EventoViewSet,
     EstabelecimentoGlobalView, # <-- Nossa classe mágica importada aqui
     CriarCheckoutOuroView,
     InfinitePayWebhookView
@@ -22,6 +23,7 @@ router.register(r'hospedagem', HospedagemViewSet)
 router.register(r'gastronomia', GastronomiaViewSet)
 router.register(r'comercio', ComercioViewSet)
 router.register(r'cadastros-gratuitos', CadastroGratuitoViewSet, basename='cadastro-gratuito')
+router.register(r'eventos', EventoViewSet, basename='eventos')
 
 # Corrigindo o conflito: agora o Next.js encontrará os horários de ônibus em /api/horarios/
 router.register(r'horarios', HorarioOnibusViewSet)
@@ -36,9 +38,8 @@ urlpatterns = [
     path('api/checkout-ouro/', CriarCheckoutOuroView.as_view(), name='checkout-ouro'),
     path('api/webhook/infinitepay/', InfinitePayWebhookView.as_view(), name='webhook-infinitepay'),
 
-    path('api/', include(router.urls)), 
-]
+    path('api/', include(router.urls)),
 
-# Configuração para servir arquivos de mídia (fotos) durante o desenvolvimento
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    # Servir arquivos de mídia (fotos) em desenvolvimento e produção
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+]

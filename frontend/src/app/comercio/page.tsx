@@ -32,7 +32,8 @@ export default function ComercioPage() {
     useEffect(() => {
         async function fetchComercio() {
             try {
-                const response = await fetch('http://127.0.0.1:8000/api/comercio/');
+                const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+                const response = await fetch(`${apiUrl}/api/comercio/`);
                 if (!response.ok) throw new Error('Erro ao buscar dados');
                 const data = await response.json();
 

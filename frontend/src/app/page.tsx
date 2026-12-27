@@ -5,13 +5,14 @@ import Header from "../components/Header";
 import {
   MapPin, Utensils, ShoppingBag, Bed, Camera, ArrowRight,
   Star, ChevronRight, Megaphone, Compass, PhoneCall, Bus,
-  Search, CloudSun, Calendar, Thermometer, Map
+  Search, CloudSun, Sun, Cloud, CloudRain, CloudLightning, Moon, Calendar, Thermometer, Map
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import Head from "next/head";
 import { sendGAEvent } from '@next/third-parties/google';
+import { API_URL } from "../lib/api";
 
 const Counter = ({ end, suffix = "", label }: { end: number, suffix?: string, label: string }) => {
   const [count, setCount] = useState(0);
@@ -53,13 +54,13 @@ const heroSlides = [
     desc: "Onde a Serra abraça o Mar"
   },
   {
-    image: "/turismo.jpg",
+    image: "/cachoeiras_guapimirim.jpg",
     subtitle: "Aventura e Paz",
     title: "Turismo Natural",
     desc: "Cachoeiras e trilhas inesquecíveis"
   },
   {
-    image: "/gastronomia.jpg",
+    image: "/gastronomia_guapi.jpg",
     subtitle: "Gastronomia",
     title: "Sabores Locais",
     desc: "A culinária que encanta o paladar"
@@ -86,6 +87,11 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [eventos, setEventos] = useState<any[]>([]);
   const [loadingEventos, setLoadingEventos] = useState(true);
+  const [weather, setWeather] = useState<{
+    temp: number;
+    code: number;
+    isDay: boolean;
+  } | null>(null);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,17 +100,119 @@ export default function HomePage() {
     }
   };
 
+  // Busca clima em tempo real de Guapimirim (Open-Meteo API com fallback seguro)
+  useEffect(() => {
+    async function fetchWeather() {
+      const hour = new Date().getHours();
+      const isDayLocal = hour >= 6 && hour < 18;
+
+      const res = await fetch(
+        "https://api.open-meteo.com/v1/forecast?latitude=-22.5372&longitude=-42.9819&current=temperature_2m,weather_code,is_day&timezone=America%2FSao_Paulo"
+      ).catch(() => null);
+
+      if (res?.ok) {
+        const data = await res.json().catch(() => null);
+        if (data?.current) {
+          setWeather({
+            temp: Math.round(data.current.temperature_2m),
+            code: data.current.weather_code,
+            isDay: data.current.is_day === 1,
+          });
+          return;
+        }
+      }
+
+      // Fallback caso a rede/navegador bloqueie a chamada externa
+      setWeather({
+        temp: isDayLocal ? 25 : 19,
+        code: 1,
+        isDay: isDayLocal,
+      });
+    }
+    fetchWeather();
+  }, []);
+
+  const getWeatherInfo = () => {
+    if (!weather) {
+      return {
+        temp: "--°C",
+        message: "Carregando clima...",
+        Icon: CloudSun,
+        iconColor: "text-emerald-300",
+        badgeClass: "bg-emerald-500/80 border-emerald-400/50",
+      };
+    }
+
+    const { temp, code, isDay } = weather;
+
+    // Tempestade (códigos WMO 95, 96, 99)
+    if (code >= 95) {
+      return {
+        temp: `${temp}°C`,
+        message: "Chuva forte: evite cachoeiras e trilhas",
+        Icon: CloudLightning,
+        iconColor: "text-amber-300",
+        badgeClass: "bg-amber-600/85 border-amber-400/50",
+      };
+    }
+
+    // Chuva ou garoa (códigos WMO 51 a 82)
+    if (code >= 51) {
+      return {
+        temp: `${temp}°C`,
+        message: "Dia chuvoso: curta a gastronomia local",
+        Icon: CloudRain,
+        iconColor: "text-sky-300",
+        badgeClass: "bg-sky-600/80 border-sky-400/50",
+      };
+    }
+
+    // Nublado ou neblina na serra (códigos WMO 3, 45, 48)
+    if (code >= 3) {
+      return {
+        temp: `${temp}°C`,
+        message: "Clima ameno: ótimo para cafés e passeios",
+        Icon: Cloud,
+        iconColor: "text-slate-200",
+        badgeClass: "bg-slate-600/80 border-slate-400/50",
+      };
+    }
+
+    // Noite com céu limpo ou poucas nuvens (códigos 0, 1, 2 à noite)
+    if (!isDay) {
+      return {
+        temp: `${temp}°C`,
+        message: "Noite agradável para a gastronomia local",
+        Icon: Moon,
+        iconColor: "text-indigo-200",
+        badgeClass: "bg-indigo-600/80 border-indigo-400/50",
+      };
+    }
+
+    // Dia ensolarado ou parcialmente ensolarado (códigos 0, 1, 2 durante o dia)
+    return {
+      temp: `${temp}°C`,
+      message: "Ótimo dia para se aventurar",
+      Icon: code === 0 ? Sun : CloudSun,
+      iconColor: "text-amber-300",
+      badgeClass: "bg-emerald-500/80 border-emerald-400/50",
+    };
+  };
+
+  const weatherInfo = getWeatherInfo();
+  const WeatherIcon = weatherInfo.Icon;
+
   // Busca eventos reais do Django
   useEffect(() => {
     async function fetchEventos() {
       try {
-        const res = await fetch('http://127.0.0.1:8000/api/eventos/');
-        if (res.ok) {
+        const res = await fetch(`${API_URL}/api/eventos/`).catch(() => null);
+        if (res?.ok) {
           const data = await res.json();
           setEventos(data);
         }
-      } catch (error) {
-        console.error("Erro ao buscar eventos no banco:", error);
+      } catch {
+        // Ignora silenciosamente se o backend local estiver offline
       } finally {
         setLoadingEventos(false);
       }
@@ -125,9 +233,9 @@ export default function HomePage() {
     async function fetchDestaquesReais() {
       try {
         const [resComercio, resGastronomia, resHospedagem] = await Promise.all([
-          fetch('http://127.0.0.1:8000/api/comercio/').catch(() => null),
-          fetch('http://127.0.0.1:8000/api/gastronomia/').catch(() => null),
-          fetch('http://127.0.0.1:8000/api/hospedagem/').catch(() => null)
+          fetch(`${API_URL}/api/comercio/`).catch(() => null),
+          fetch(`${API_URL}/api/gastronomia/`).catch(() => null),
+          fetch(`${API_URL}/api/hospedagem/`).catch(() => null)
         ]);
 
         const dataComercio = resComercio?.ok ? await resComercio.json() : [];
@@ -155,8 +263,8 @@ export default function HomePage() {
         const destaquesEmbaralhados = todosDestaques.sort(() => 0.5 - Math.random());
         setDestaques(destaquesEmbaralhados);
 
-      } catch (error) {
-        console.error("Erro ao buscar os destaques no banco:", error);
+      } catch {
+        // Ignora silenciosamente se o backend local estiver offline
       } finally {
         setLoadingDestaques(false);
       }
@@ -177,23 +285,23 @@ export default function HomePage() {
 
         {/* HERO SECTION DINÂMICO */}
         <header className="relative bg-[#1B3022] pt-48 pb-56 rounded-b-[4rem] shadow-2xl overflow-hidden text-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentSlide}
-              initial={{ opacity: 0, scale: 1.05 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.5 }}
-              className="absolute inset-0 z-0"
-            >
-              <img
-                src={heroSlides[currentSlide].image}
-                alt={heroSlides[currentSlide].title}
-                className="w-full h-full object-cover object-center opacity-40 mix-blend-overlay"
+          <div className="absolute inset-0 z-0">
+            {heroSlides.map((slide, index) => (
+              <motion.img
+                key={slide.image}
+                src={slide.image}
+                alt={slide.title}
+                initial={false}
+                animate={{
+                  opacity: currentSlide === index ? 0.4 : 0,
+                  scale: currentSlide === index ? 1 : 1.05,
+                }}
+                transition={{ duration: 1.2, ease: "easeInOut" }}
+                className="absolute inset-0 w-full h-full object-cover object-center mix-blend-overlay"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#1B3022]/80 via-transparent to-[#1B3022]"></div>
-            </motion.div>
-          </AnimatePresence>
+            ))}
+            <div className="absolute inset-0 bg-gradient-to-b from-[#1B3022]/80 via-transparent to-[#1B3022]"></div>
+          </div>
 
           <div className="max-w-4xl mx-auto px-6 relative z-10 space-y-6 h-auto flex flex-col justify-center mt-10">
             <AnimatePresence mode="wait">
@@ -256,26 +364,25 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Weather Widget (Moved to bottom right of Hero) */}
-          {/* Weather Widget (Moved to top left of Hero) */}
+          {/* Weather Widget (Top Left of Hero) */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.8, duration: 0.8 }}
-            className="absolute top-[100px] left-6 md:left-12 hidden md:flex flex-col gap-2 z-20"
+            className="absolute top-[100px] left-6 md:left-12 hidden md:flex flex-col w-[190px] gap-2 z-20"
           >
-            <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-3xl shadow-2xl">
+            <div className="w-full flex items-center gap-4 bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-3xl shadow-2xl">
               <div className="bg-emerald-500/20 p-3 rounded-2xl">
-                <CloudSun className="text-emerald-300 w-8 h-8" />
+                <WeatherIcon className={`${weatherInfo.iconColor} w-8 h-8`} />
               </div>
               <div className="text-left">
-                <div className="text-white font-black text-2xl leading-none">26°C</div>
+                <div className="text-white font-black text-2xl leading-none">{weatherInfo.temp}</div>
                 <div className="text-emerald-200 text-[10px] uppercase tracking-widest font-bold">Guapimirim</div>
               </div>
             </div>
-            {/* Mensagem Condicional de Sol */}
-            <div className="bg-emerald-500/80 backdrop-blur px-4 py-2 rounded-xl border border-emerald-400/50 shadow-lg text-white text-[10px] uppercase tracking-widest font-black flex items-center justify-center">
-              Ótimo dia para se aventurar
+            {/* Mensagem Condicional de Clima */}
+            <div className={`${weatherInfo.badgeClass} w-full backdrop-blur px-3 py-2 rounded-xl border shadow-lg text-white text-[9px] leading-tight uppercase tracking-wider font-black text-center flex items-center justify-center transition-colors duration-500`}>
+              {weatherInfo.message}
             </div>
           </motion.div>
         </header>
@@ -426,7 +533,7 @@ export default function HomePage() {
               {/* Card Turismo */}
               <div className="bg-white rounded-[3rem] overflow-hidden shadow-2xl border border-emerald-50 flex flex-col sm:flex-row group">
                 <div className="w-full sm:w-2/5 h-64 sm:h-auto overflow-hidden">
-                  <img src="/turismo.jpg" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Turismo" />
+                  <img src="/cachoeiras_guapimirim.jpg" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Turismo" />
                 </div>
                 <div className="p-8 sm:w-3/5 flex flex-col justify-center bg-white">
                   <Camera className="text-emerald-500 mb-4 w-8 h-8" />
@@ -441,7 +548,7 @@ export default function HomePage() {
               {/* Card Gastronomia */}
               <div className="bg-white rounded-[3rem] overflow-hidden shadow-2xl border border-emerald-50 flex flex-col sm:flex-row group">
                 <div className="w-full sm:w-2/5 h-64 sm:h-auto overflow-hidden">
-                  <img src="/gastronomia.jpg" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Gastronomia" />
+                  <img src="/gastronomia_guapi.jpg" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Gastronomia" />
                 </div>
                 <div className="p-8 sm:w-3/5 flex flex-col justify-center bg-white">
                   <Utensils className="text-orange-500 mb-4 w-8 h-8" />

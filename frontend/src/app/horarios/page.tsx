@@ -30,7 +30,8 @@ export default function HorariosPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch("http://127.0.0.1:8000/api/horarios/")
+        const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+        fetch(`${apiUrl}/api/horarios/`)
             .then((res) => {
                 if (!res.ok) {
                     throw new Error(`Erro na API: ${res.status}`);

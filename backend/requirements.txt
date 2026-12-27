@@ -1,0 +1,11 @@
+Django>=5.0
+djangorestframework
+django-cors-headers
+django-filter
+gunicorn
+psycopg2-binary
+dj-database-url
+whitenoise
+python-dotenv
+requests
+Pillow

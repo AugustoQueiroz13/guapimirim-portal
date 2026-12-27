@@ -1,10 +1,11 @@
 import { Metadata } from "next";
 import PremiumPageClient from "./PremiumPageClient";
+import { API_URL } from "../../lib/api";
 
 // Arruma a URL da foto para o WhatsApp ler corretamente
 const formatarUrlImagem = (url: string | null) => {
     if (!url) return '';
-    return url.startsWith('http') ? url : `http://127.0.0.1:8000${url}`;
+    return url.startsWith('http') ? url : `${API_URL}${url}`;
 };
 
 // Esta função mágica constrói as tags invisíveis (SEO e Open Graph)
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const { slug } = await params;
 
     try {
-        const res = await fetch(`http://127.0.0.1:8000/api/estabelecimento/${slug}/`, { cache: 'no-store' });
+        const res = await fetch(`${API_URL}/api/estabelecimento/${slug}/`, { cache: 'no-store' });
         if (!res.ok) throw new Error("Não encontrado");
 
         const data = await res.json();
@@ -43,7 +44,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     let estabelecimento = null;
 
     try {
-        const res = await fetch(`http://127.0.0.1:8000/api/estabelecimento/${slug}/`, { cache: 'no-store' });
+        const res = await fetch(`${API_URL}/api/estabelecimento/${slug}/`, { cache: 'no-store' });
         if (res.ok) {
             estabelecimento = await res.json();
         }

@@ -39,8 +39,8 @@ export default function TurismoPage() {
     useEffect(() => {
         async function fetchTurismo() {
             try {
-                // Certifique-se de que sua API Django está servindo em /api/turismo/
-                const response = await fetch('http://127.0.0.1:8000/api/turismo/');
+                const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+                const response = await fetch(`${apiUrl}/api/turismo/`);
                 if (!response.ok) throw new Error('Erro ao buscar dados');
                 const data = await response.json();
 

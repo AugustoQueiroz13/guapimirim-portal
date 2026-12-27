@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from django_filters.rest_framework import DjangoFilterBackend
+import os
 import requests
 import uuid
 
@@ -156,9 +157,9 @@ class CriarCheckoutOuroView(APIView):
                     "email": cadastro.email if cadastro.email else "",
                     "phone_number": "".join(filter(str.isdigit, cadastro.telefone))
                 },
-                "redirect_url": "http://localhost:3000/anuncie?status=success", 
+                "redirect_url": f"{os.getenv('FRONTEND_URL', 'https://guiaguapimirim.com.br').rstrip('/')}/anuncie?status=success", 
                 # A URL de webhook real precisará ser configurada em produção
-                # "webhook_url": "https://seusite.com.br/api/webhook-infinitepay/"
+                # "webhook_url": "https://seusite.com.br/api/webhook/infinitepay/"
             }
 
             try:
