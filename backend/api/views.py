@@ -158,8 +158,7 @@ class CriarCheckoutOuroView(APIView):
                     "phone_number": "".join(filter(str.isdigit, cadastro.telefone))
                 },
                 "redirect_url": f"{os.getenv('FRONTEND_URL', 'https://guiaguapimirim.com.br').rstrip('/')}/anuncie?status=success", 
-                # A URL de webhook real precisará ser configurada em produção
-                # "webhook_url": "https://seusite.com.br/api/webhook/infinitepay/"
+                "webhook_url": f"{os.getenv('BACKEND_URL', 'https://guapimirim-portal.onrender.com').rstrip('/')}/api/webhook/infinitepay/"
             }
 
             try:

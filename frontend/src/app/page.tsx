@@ -505,7 +505,7 @@ export default function HomePage() {
               <p className="text-emerald-100 font-bold text-[10px] uppercase tracking-widest mt-2">Planeje sua viagem</p>
             </Link>
 
-            <Link href="/horarios-onibus" className="bg-emerald-600 p-8 rounded-[3rem] shadow-xl flex flex-col items-center justify-center text-center group hover:-translate-y-1 transition-transform">
+            <Link href="/horarios" className="bg-emerald-600 p-8 rounded-[3rem] shadow-xl flex flex-col items-center justify-center text-center group hover:-translate-y-1 transition-transform">
               <div className="bg-white/20 p-5 rounded-full group-hover:bg-white/30 transition-colors mb-4">
                 <Bus className="text-white w-8 h-8" />
               </div>
