@@ -26,6 +26,7 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
 
     const fotoPrincipal = formatarUrlImagem(estabelecimento.foto);
     const galeria = [
+        fotoPrincipal,
         formatarUrlImagem(estabelecimento.foto_galeria_1),
         formatarUrlImagem(estabelecimento.foto_galeria_2),
         formatarUrlImagem(estabelecimento.foto_galeria_3),
