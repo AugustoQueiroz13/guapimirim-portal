@@ -68,7 +68,7 @@ def atualizar(apps, schema_editor):
         if instagram and not obj.instagram:
             obj.instagram = instagram
         if horario and not obj.horario:
-            obj.horario = horario
+            obj.horario = horario[:100]
         if link and not obj.link_cardapio:
             obj.link_cardapio = link
         if descricao and not obj.descricao:
