@@ -227,3 +227,30 @@ class EventoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Evento.objects.filter(ativo=True)
     serializer_class = EventoSerializer
     permission_classes = [AllowAny]
+
+
+# --- GUIAS E AGÊNCIAS ---
+class GuiaViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Guia.objects.filter(ativo=True).order_by('-destaque', 'nome')
+    serializer_class = GuiaSerializer
+    lookup_field = 'slug'
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        atracao = self.request.query_params.get('atracao')
+        if atracao:
+            qs = qs.filter(atracoes__slug=atracao)
+        return qs.distinct()
+
+
+class AgenciaViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Agencia.objects.filter(ativo=True).order_by('-destaque', 'nome')
+    serializer_class = AgenciaSerializer
+    lookup_field = 'slug'
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        atracao = self.request.query_params.get('atracao')
+        if atracao:
+            qs = qs.filter(atracoes__slug=atracao)
+        return qs.distinct()
