@@ -5,7 +5,7 @@ import {
     TrendingUp, Users, MousePointer2, CheckCircle2,
     Crown, MessageSquare, ArrowRight, X, Upload
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 export default function AnunciePage() {
@@ -13,6 +13,9 @@ export default function AnunciePage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+    const [atracoes, setAtracoes] = useState<any[]>([]);
+    const [atracoesSel, setAtracoesSel] = useState<number[]>([]);
+    useEffect(() => { const api = (process.env.NEXT_PUBLIC_API_URL || "https://guapimirim-portal.onrender.com").replace(/\/$/, ""); fetch(`${api}/api/turismo/`).then(r => r.json()).then(d => setAtracoes(Array.isArray(d) ? d : [])).catch(() => {}); }, []);
     const [planoEscolhido, setPlanoEscolhido] = useState<"GRATUITO" | "OURO" | "GUIA" | "AGENCIA">("GRATUITO");
 
     const [formData, setFormData] = useState({
@@ -32,7 +35,7 @@ export default function AnunciePage() {
         link_cardapio: "",
         instagram: "",
         whatsapp: "",
-        cadastur: "",
+        cadastur: "", idiomas: "", experiencia: "", cnpj: "", servicos: "",
         foto_galeria_1: null as File | null,
         foto_galeria_2: null as File | null,
         foto_galeria_3: null as File | null,
@@ -149,6 +152,11 @@ export default function AnunciePage() {
         if (planoEscolhido !== "GRATUITO") {
             data.append("plano", planoEscolhido);
             data.append("cadastur", formData.cadastur);
+            data.append("idiomas", formData.idiomas);
+            data.append("experiencia", formData.experiencia);
+            data.append("cnpj", formData.cnpj);
+            data.append("servicos", formData.servicos);
+            atracoesSel.forEach(id => data.append("atracoes", String(id)));
             data.append("descricao", formData.descricao);
             data.append("horario_funcionamento", formData.horario_funcionamento);
             data.append("link_cardapio", formData.link_cardapio);
@@ -187,7 +195,7 @@ export default function AnunciePage() {
                     setFormData({
                         nome: "", email: "", endereco: "", telefone: "", categoria: "Comércio", subcategoria: "",
                         faz_entrega: false, pet_friendly: false, opcoes_veganas: false, foto: null,
-                        descricao: "", horario_funcionamento: "", link_cardapio: "", instagram: "", whatsapp: "", cadastur: "",
+                        descricao: "", horario_funcionamento: "", link_cardapio: "", instagram: "", whatsapp: "", cadastur: "", idiomas: "", experiencia: "", cnpj: "", servicos: "",
                         foto_galeria_1: null, foto_galeria_2: null, foto_galeria_3: null
                     });
                 }, 3000);
@@ -327,7 +335,7 @@ export default function AnunciePage() {
                                 <form onSubmit={handleSubmit} className="space-y-6 text-[#1B3022]">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-2">
-                                            <label className="text-xs font-black uppercase tracking-widest text-emerald-700">Nome do Estabelecimento *</label>
+                                            <label className="text-xs font-black uppercase tracking-widest text-emerald-700">{planoEscolhido === "GUIA" ? "Nome completo do guia *" : planoEscolhido === "AGENCIA" ? "Nome da agência *" : "Nome do Estabelecimento *"}</label>
                                             <input required name="nome" value={formData.nome} onChange={handleInputChange} className="w-full bg-gray-50 border border-gray-200 p-4 rounded-2xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-medium" />
                                         </div>
                                         <div className="space-y-2">
@@ -358,8 +366,8 @@ export default function AnunciePage() {
                                             </select>
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-xs font-black uppercase tracking-widest text-emerald-700">Subcategoria</label>
-                                            <input name="subcategoria" value={formData.subcategoria} onChange={handleInputChange} placeholder="Ex: Hamburgueria, Pousada, Eletrônicos" className="w-full bg-gray-50 border border-gray-200 p-4 rounded-2xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-medium" />
+                                            <label className="text-xs font-black uppercase tracking-widest text-emerald-700">{planoEscolhido === "GUIA" || planoEscolhido === "AGENCIA" ? "Especialidades" : "Subcategoria"}</label>
+                                            <input name="subcategoria" value={formData.subcategoria} onChange={handleInputChange} placeholder={planoEscolhido === "GUIA" ? "Especialidades: trilhas, escalada, cachoeiras" : planoEscolhido === "AGENCIA" ? "Especialidades: ecoturismo, aventura" : "Ex: Hamburgueria, Pousada, Eletrônicos"} className="w-full bg-gray-50 border border-gray-200 p-4 rounded-2xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-medium" />
                                         </div>
                                     </div>
 
@@ -424,7 +432,32 @@ export default function AnunciePage() {
                                                     <div className="space-y-2">
                                                         <label className="text-xs font-black uppercase tracking-widest text-emerald-400">Registro CADASTUR</label>
                                                         <input name="cadastur" value={formData.cadastur} onChange={handleInputChange} placeholder="Número do registro, se tiver" className="w-full bg-white/10 border border-white/20 p-4 rounded-2xl focus:outline-none focus:border-emerald-500 text-white placeholder-white/30" />
-                                                        <p className="text-xs text-white/60">Guia com CADASTUR não paga nada: informe o registro e o cadastro fica aguardando conferência. Informe também na descrição quais atrações você atende.</p>
+                                                        <p className="text-xs text-white/60">Guia com CADASTUR não paga nada: informe o registro e o cadastro fica aguardando conferência.</p>
+                                                    </div>
+                                                )}
+                                                {planoEscolhido === "GUIA" && (
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                        <div className="space-y-2"><label className="text-xs font-black uppercase tracking-widest text-emerald-400">Idiomas</label><input name="idiomas" value={formData.idiomas} onChange={handleInputChange} placeholder="Ex: Português, Inglês, Espanhol" className="w-full bg-white/10 border border-white/20 p-4 rounded-2xl focus:outline-none focus:border-emerald-500 text-white placeholder-white/30" /></div>
+                                                        <div className="space-y-2"><label className="text-xs font-black uppercase tracking-widest text-emerald-400">Experiência</label><input name="experiencia" value={formData.experiencia} onChange={handleInputChange} placeholder="Ex: 8 anos guiando na Serra dos Órgãos" className="w-full bg-white/10 border border-white/20 p-4 rounded-2xl focus:outline-none focus:border-emerald-500 text-white placeholder-white/30" /></div>
+                                                    </div>
+                                                )}
+                                                {planoEscolhido === "AGENCIA" && (
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                        <div className="space-y-2"><label className="text-xs font-black uppercase tracking-widest text-emerald-400">CNPJ</label><input name="cnpj" value={formData.cnpj} onChange={handleInputChange} placeholder="00.000.000/0001-00" className="w-full bg-white/10 border border-white/20 p-4 rounded-2xl focus:outline-none focus:border-emerald-500 text-white placeholder-white/30" /></div>
+                                                        <div className="space-y-2"><label className="text-xs font-black uppercase tracking-widest text-emerald-400">Serviços oferecidos</label><input name="servicos" value={formData.servicos} onChange={handleInputChange} placeholder="Ex: Passeios, transporte, grupos" className="w-full bg-white/10 border border-white/20 p-4 rounded-2xl focus:outline-none focus:border-emerald-500 text-white placeholder-white/30" /></div>
+                                                    </div>
+                                                )}
+                                                {(planoEscolhido === "GUIA" || planoEscolhido === "AGENCIA") && atracoes.length > 0 && (
+                                                    <div className="space-y-3">
+                                                        <label className="text-xs font-black uppercase tracking-widest text-emerald-400">Atrações que você atende</label>
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-2">
+                                                            {atracoes.map((a: any) => (
+                                                                <label key={a.id} className="flex items-center gap-2 text-sm font-bold text-white/90 cursor-pointer">
+                                                                    <input type="checkbox" checked={atracoesSel.includes(a.id)} onChange={e => setAtracoesSel(prev => e.target.checked ? [...prev, a.id] : prev.filter(x => x !== a.id))} className="w-4 h-4 text-emerald-500 rounded" />
+                                                                    {a.nome}
+                                                                </label>
+                                                            ))}
+                                                        </div>
                                                     </div>
                                                 )}
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

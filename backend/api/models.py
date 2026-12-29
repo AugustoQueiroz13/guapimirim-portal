@@ -289,6 +289,10 @@ class CadastroGratuito(models.Model):
     whatsapp = models.CharField(max_length=20, blank=True, null=True, help_text="Número do WhatsApp")
     cadastur = models.CharField(max_length=50, blank=True, null=True, help_text="Registro CADASTUR do guia ou agência")
     atracoes = models.ManyToManyField('Turismo', blank=True, related_name='cadastros_interessados', help_text="Atrações que o guia ou agência atende")
+    idiomas = models.CharField(max_length=255, blank=True, null=True, help_text="Idiomas do guia")
+    experiencia = models.CharField(max_length=255, blank=True, null=True, help_text="Experiência do guia")
+    cnpj = models.CharField(max_length=20, blank=True, null=True, help_text="CNPJ da agência")
+    servicos = models.CharField(max_length=255, blank=True, null=True, help_text="Serviços da agência")
     foto_galeria_1 = models.ImageField(upload_to='cadastros_pendentes/galeria/', blank=True, null=True)
     foto_galeria_2 = models.ImageField(upload_to='cadastros_pendentes/galeria/', blank=True, null=True)
     foto_galeria_3 = models.ImageField(upload_to='cadastros_pendentes/galeria/', blank=True, null=True)
@@ -319,8 +323,8 @@ class CadastroGratuito(models.Model):
             obj = Modelo.objects.create(
                 nome=self.nome, descricao=self.descricao or '', foto=self.foto if self.foto else None,
                 telefone=self.telefone, whatsapp=self.whatsapp or self.telefone, email=self.email,
-                instagram=self.instagram, cadastur=self.cadastur or '', especialidades=self.subcategoria or '',
-                destaque=True,
+                instagram=self.instagram, cadastur=self.cadastur or '', especialidades=self.subcategoria or '', destaque=True,
+                **({'idiomas': self.idiomas or '', 'experiencia': self.experiencia or ''} if self.categoria == 'Guia' else {'cnpj': self.cnpj or '', 'servicos': self.servicos or ''}),
             )
             obj.atracoes.set(self.atracoes.all())
             self.analisado = True
@@ -418,3 +422,58 @@ class Evento(models.Model):
         verbose_name = "Evento Local"
         verbose_name_plural = "Eventos Locais"
         ordering = ['-criado_em']
+
+
+# --- GUIAS E AGÊNCIAS ---
+class Guia(models.Model):
+    nome = models.CharField(max_length=150)
+    slug = models.SlugField(max_length=170, unique=True, blank=True, null=True)
+    descricao = models.TextField(blank=True)
+    foto = models.ImageField(upload_to='guias/', blank=True, null=True)
+    telefone = models.CharField(max_length=20, blank=True)
+    whatsapp = models.CharField(max_length=20, blank=True)
+    email = models.EmailField(blank=True)
+    instagram = models.CharField(max_length=100, blank=True, null=True)
+    cadastur = models.CharField(max_length=50, blank=True)
+    cadastur_verificado = models.BooleanField(default=False, help_text="Selo só aparece após conferir o registro")
+    especialidades = models.CharField(max_length=255, blank=True)
+    idiomas = models.CharField(max_length=255, blank=True)
+    experiencia = models.CharField(max_length=255, blank=True)
+    atracoes = models.ManyToManyField(Turismo, blank=True, related_name='guias')
+    destaque = models.BooleanField(default=False)
+    ativo = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.nome).replace('-', '')
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.nome
+
+
+class Agencia(models.Model):
+    nome = models.CharField(max_length=150)
+    slug = models.SlugField(max_length=170, unique=True, blank=True, null=True)
+    descricao = models.TextField(blank=True)
+    foto = models.ImageField(upload_to='agencias/', blank=True, null=True)
+    telefone = models.CharField(max_length=20, blank=True)
+    whatsapp = models.CharField(max_length=20, blank=True)
+    email = models.EmailField(blank=True)
+    instagram = models.CharField(max_length=100, blank=True, null=True)
+    cadastur = models.CharField(max_length=50, blank=True)
+    cadastur_verificado = models.BooleanField(default=False, help_text="Selo só aparece após conferir o registro")
+    cnpj = models.CharField(max_length=20, blank=True)
+    especialidades = models.CharField(max_length=255, blank=True)
+    servicos = models.CharField(max_length=255, blank=True)
+    atracoes = models.ManyToManyField(Turismo, blank=True, related_name='agencias')
+    destaque = models.BooleanField(default=False)
+    ativo = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.nome).replace('-', '')
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.nome

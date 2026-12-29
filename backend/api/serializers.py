@@ -48,3 +48,16 @@ class EventoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Evento
         fields = '__all__'
+
+
+class GuiaSerializer(serializers.ModelSerializer):
+    atracoes = serializers.SlugRelatedField(many=True, read_only=True, slug_field='slug')
+    class Meta:
+        model = Guia
+        fields = '__all__'
+
+class AgenciaSerializer(serializers.ModelSerializer):
+    atracoes = serializers.SlugRelatedField(many=True, read_only=True, slug_field='slug')
+    class Meta:
+        model = Agencia
+        fields = '__all__'
