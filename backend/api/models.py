@@ -32,6 +32,7 @@ class Comercio(models.Model):
     foto_galeria_1 = models.ImageField(upload_to='galeria/comercio/', blank=True, null=True)
     foto_galeria_2 = models.ImageField(upload_to='galeria/comercio/', blank=True, null=True)
     foto_galeria_3 = models.ImageField(upload_to='galeria/comercio/', blank=True, null=True)
+    foto_galeria_4 = models.ImageField(upload_to='galeria/comercio/', blank=True, null=True)
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -171,6 +172,7 @@ class Gastronomia(models.Model):
     foto_galeria_1 = models.ImageField(upload_to='galeria/gastronomia/', blank=True, null=True)
     foto_galeria_2 = models.ImageField(upload_to='galeria/gastronomia/', blank=True, null=True)
     foto_galeria_3 = models.ImageField(upload_to='galeria/gastronomia/', blank=True, null=True)
+    foto_galeria_4 = models.ImageField(upload_to='galeria/gastronomia/', blank=True, null=True)
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -211,6 +213,7 @@ class Hospedagem(models.Model):
     foto_galeria_1 = models.ImageField(upload_to='galeria/hospedagem/', blank=True, null=True)
     foto_galeria_2 = models.ImageField(upload_to='galeria/hospedagem/', blank=True, null=True)
     foto_galeria_3 = models.ImageField(upload_to='galeria/hospedagem/', blank=True, null=True)
+    foto_galeria_4 = models.ImageField(upload_to='galeria/hospedagem/', blank=True, null=True)
 
     def save(self, *args, **kwargs):
         if not self.slug:

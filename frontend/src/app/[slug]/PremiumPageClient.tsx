@@ -28,7 +28,8 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
     const galeria = [
         formatarUrlImagem(estabelecimento.foto_galeria_1),
         formatarUrlImagem(estabelecimento.foto_galeria_2),
-        formatarUrlImagem(estabelecimento.foto_galeria_3)
+        formatarUrlImagem(estabelecimento.foto_galeria_3),
+        formatarUrlImagem(estabelecimento.foto_galeria_4)
     ].filter(Boolean);
 
     const whatsappLink = estabelecimento.telefone
