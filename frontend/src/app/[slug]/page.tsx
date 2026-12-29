@@ -27,14 +27,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
             openGraph: {
                 title: data.nome,
                 description: fraseDestaque,
-                images: [formatarUrlImagem(data.foto)],
+                images: [{ url: `https://guiaguapimirim.com.br/api/og?foto=${encodeURIComponent(formatarUrlImagem(data.foto))}&titulo=${encodeURIComponent(data.nome)}`, width: 1200, height: 630, alt: data.nome }],
                 type: "website",
             },
             twitter: {
                 card: "summary_large_image",
                 title: data.nome,
                 description: fraseDestaque,
-                images: [formatarUrlImagem(data.foto)],
+                images: [{ url: `https://guiaguapimirim.com.br/api/og?foto=${encodeURIComponent(formatarUrlImagem(data.foto))}&titulo=${encodeURIComponent(data.nome)}`, width: 1200, height: 630, alt: data.nome }],
             },
         };
     } catch (error) {

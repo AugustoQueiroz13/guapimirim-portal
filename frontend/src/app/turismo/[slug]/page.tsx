@@ -20,14 +20,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                 title: titulo,
                 description: descricao,
                 url: `https://guiaguapimirim.com.br/turismo/${slug}`,
-                images: ponto.foto ? [{ url: ponto.foto, width: 1200, height: 630, alt: ponto.nome }] : undefined,
+                images: ponto.foto ? [{ url: `https://guiaguapimirim.com.br/api/og?foto=${encodeURIComponent(ponto.foto)}&titulo=${encodeURIComponent(ponto.nome)}`, width: 1200, height: 630, alt: ponto.nome }] : undefined,
                 type: "website",
             },
             twitter: {
                 card: "summary_large_image",
                 title: titulo,
                 description: descricao,
-                images: ponto.foto ? [ponto.foto] : undefined,
+                images: ponto.foto ? [`https://guiaguapimirim.com.br/api/og?foto=${encodeURIComponent(ponto.foto)}&titulo=${encodeURIComponent(ponto.nome)}`] : undefined,
             },
         };
     } catch {
