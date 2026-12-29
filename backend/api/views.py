@@ -1,7 +1,7 @@
 from rest_framework import viewsets, filters, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 import os
 import requests
@@ -60,7 +60,7 @@ class ComercioViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ['nome', 'descricao', 'bairro']
 
 # --- TURISMO ---
-class TurismoViewSet(viewsets.ModelViewSet):
+class TurismoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Turismo.objects.all()
     serializer_class = TurismoSerializer
     lookup_field = 'slug'
@@ -126,8 +126,13 @@ class HospedagemViewSet(viewsets.ReadOnlyModelViewSet):
 class CadastroGratuitoViewSet(viewsets.ModelViewSet):
     queryset = CadastroGratuito.objects.all().order_by('-criado_em')
     serializer_class = CadastroGratuitoSerializer
-    permission_classes = [AllowAny]
     http_method_names = ['post', 'get', 'patch', 'delete']
+
+    def get_permissions(self):
+        # Cadastro público só para criar; listar, editar e apagar exige login
+        if self.action == 'create':
+            return [AllowAny()]
+        return [IsAuthenticated()]
 
 # --- CHECKOUT PLANO OURO (INFINITEPAY) ---
 class CriarCheckoutOuroView(APIView):
@@ -207,7 +212,7 @@ class InfinitePayWebhookView(APIView):
         return Response({"status": "Recebido. Nenhuma ação executada."}, status=status.HTTP_200_OK)
 from .models import Evento
 from .serializers import EventoSerializer
-class EventoViewSet(viewsets.ModelViewSet):
+class EventoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Evento.objects.filter(ativo=True)
     serializer_class = EventoSerializer
     permission_classes = [AllowAny]
