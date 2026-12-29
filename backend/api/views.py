@@ -7,7 +7,7 @@ import os
 import requests
 import uuid
 
-from .models import Turismo, Hospedagem, Comercio, Gastronomia, HorarioOnibus, CadastroGratuito, Guia, Agencia
+from .models import Turismo, TurismoFoto, Hospedagem, Comercio, Gastronomia, HorarioOnibus, CadastroGratuito, Guia, Agencia
 from .serializers import (
     TurismoSerializer,
     HospedagemSerializer, 
@@ -254,3 +254,22 @@ class AgenciaViewSet(viewsets.ReadOnlyModelViewSet):
         if atracao:
             qs = qs.filter(atracoes__slug=atracao)
         return qs.distinct()
+
+
+
+class UploadFotoTemporarioView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        slug = request.data.get('slug')
+        foto = request.FILES.get('foto')
+        galeria = request.data.get('galeria') == '1'
+        obj = Turismo.objects.filter(slug=slug).first()
+        if not obj or not foto:
+            return Response({'erro': 'slug ou foto ausente'}, status=400)
+        if galeria:
+            TurismoFoto.objects.create(turismo=obj, arquivo=foto)
+        else:
+            obj.foto = foto
+            obj.save()
+        return Response({'ok': True, 'nome': obj.nome})
