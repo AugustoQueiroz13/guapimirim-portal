@@ -18,16 +18,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         if (!res.ok) throw new Error("Não encontrado");
 
         const data = await res.json();
-        const fraseDestaque = "Destaque da cidade no Guia Guapimirim";
+        const fraseDestaque = (data.descricao || `${data.nome} em Guapimirim, na Terra do Dedo de Deus.`).slice(0, 160);
 
         return {
             title: `${data.nome} | Guia Guapimirim`,
             description: fraseDestaque,
+            alternates: { canonical: `https://guiaguapimirim.com.br/${slug}` },
             openGraph: {
                 title: data.nome,
                 description: fraseDestaque,
                 images: [formatarUrlImagem(data.foto)],
                 type: "website",
+            },
+            twitter: {
+                card: "summary_large_image",
+                title: data.nome,
+                description: fraseDestaque,
+                images: [formatarUrlImagem(data.foto)],
             },
         };
     } catch (error) {
