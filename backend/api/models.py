@@ -88,6 +88,7 @@ class Turismo(models.Model):
     melhor_epoca = models.CharField(max_length=200, blank=True, default='')
     alerta_seguranca = models.TextField(blank=True, default='')
     ultima_conferencia = models.DateField(null=True, blank=True)
+    credito_foto = models.CharField(max_length=300, blank=True, default='')
     relacionadas = models.ManyToManyField('self', blank=True, symmetrical=True)
     
     def save(self, *args, **kwargs):

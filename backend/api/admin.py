@@ -14,7 +14,7 @@ class TurismoAdmin(admin.ModelAdmin):
     list_filter = ('tipo', 'bairro', 'destaque')
     filter_horizontal = ('relacionadas',)
     fieldsets = (
-        (None, {'fields': ('nome', 'slug', 'tipo', 'foto', 'bairro', 'endereco', 'destaque')}),
+        (None, {'fields': ('nome', 'slug', 'tipo', 'foto', 'credito_foto', 'bairro', 'endereco', 'destaque')}),
         ('Textos', {'fields': ('introducao', 'descricao_completa', 'como_chegar')}),
         ('Mapa e acesso', {'fields': ('latitude', 'longitude', 'horario_funcionamento', 'custo_acesso', 'regras_acesso', 'link_oficial')}),
         ('Visita e segurança', {'fields': ('dificuldade', 'tempo_visita', 'distancia_trilha', 'precisa_guia', 'melhor_epoca', 'alerta_seguranca', 'ultima_conferencia')}),

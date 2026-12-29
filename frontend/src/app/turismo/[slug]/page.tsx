@@ -90,6 +90,9 @@ export default function PontoDetalhePage() {
                     )}
                 </div>
             </div>
+            {ponto.credito_foto && (
+                <p className="max-w-4xl mx-auto px-6 pt-2 text-right text-[10px] text-gray-400">{ponto.credito_foto}</p>
+            )}
 
             <div className="max-w-4xl mx-auto px-6 -mt-10 relative z-10 space-y-12">
                 <div className="bg-white p-12 rounded-[4rem] shadow-2xl border border-emerald-50 space-y-8">
