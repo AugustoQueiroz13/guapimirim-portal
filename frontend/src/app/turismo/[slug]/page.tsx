@@ -161,11 +161,11 @@ export default function PontoDetalhePage() {
                         </a>
                     </div>
 
-{ponto.album && ponto.album.length > 0 && (
+{(ponto.foto || (ponto.album && ponto.album.length > 0)) && (
                         <div className="space-y-4">
                             <h2 className="text-2xl font-black text-emerald-950">Galeria de fotos</h2>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                {ponto.album.map((f: any, i: number) => (
+                                {[{ arquivo: ponto.foto }, ...(ponto.album || [])].filter((f: any) => f.arquivo || f).map((f: any, i: number) => (
                                     <button key={i} onClick={() => setFotoAberta(f.arquivo || f)} className="overflow-hidden rounded-3xl">
                                         <img src={f.arquivo || f} alt={`${ponto.nome} foto ${i + 1}`} className="h-48 w-full object-cover hover:scale-105 transition-transform duration-500" />
                                     </button>
@@ -189,7 +189,7 @@ export default function PontoDetalhePage() {
 
                     {ponto.ultima_conferencia && (
                         <p className="text-gray-400 text-xs font-medium">
-                            Informações conferidas em {new Date(ponto.ultima_conferencia + "T12:00:00").toLocaleDateString("pt-BR")}. Regras e horários podem mudar, confirme antes de ir.
+                            Informações conferidas em {new Date(ponto.ultima_conferencia + "T12:00:00").toLocaleDateString("pt-BR", { month: "2-digit", year: "numeric" })}. Regras e horários podem mudar, confirme antes de ir.
                         </p>
                     )}
                 </div>
