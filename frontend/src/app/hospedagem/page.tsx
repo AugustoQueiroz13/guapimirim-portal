@@ -29,6 +29,7 @@ export default function HospedagemPage() {
     const [pousadas, setPousadas] = useState<Hospedagem[]>([]);
     const [loading, setLoading] = useState(true);
     const [filtro, setFiltro] = useState("TODOS");
+    const [busca, setBusca] = useState("");
 
     function shuffleArray(array: Hospedagem[]) {
         for (let i = array.length - 1; i > 0; i--) {
@@ -56,9 +57,13 @@ export default function HospedagemPage() {
         fetchHospedagens();
     }, []);
 
-    const pousadasFiltradas = filtro === "TODOS"
+    const pousadasFiltradasBase = filtro === "TODOS"
         ? pousadas
         : pousadas.filter((p) => p.tipo === filtro);
+
+    const normalizar = (t: string) => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const pousadasFiltradas = pousadasFiltradasBase.filter((item: any) => !busca || normalizar([item.nome, item.bairro, item.descricao, item.introducao, item.especialidade].filter(Boolean).join(" ")).includes(normalizar(busca)));
+
 
     const getWhatsappLink = (phone: string) => {
         const cleanNumber = phone.replace(/\D/g, '');
@@ -89,7 +94,10 @@ export default function HospedagemPage() {
                 </header>
 
                 <div className="max-w-7xl mx-auto px-6 relative z-20">
-                    <nav className="flex justify-center md:justify-start gap-3 -mt-8 overflow-x-auto pb-6 scrollbar-hide">
+                    <div className="max-w-xl mx-auto -mt-8 mb-6 relative z-20">
+                        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar pousada, bairro..." className="w-full px-6 py-4 rounded-2xl bg-white shadow-xl border border-emerald-100 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-400" />
+                    </div>
+                    <nav className="flex justify-start gap-3 overflow-x-auto pb-6 scrollbar-hide">
                         {[
                             { id: "TODOS", label: "Tudo", icon: LayoutGrid },
                             { id: "POUSADA", label: "Pousadas", icon: Bed },
