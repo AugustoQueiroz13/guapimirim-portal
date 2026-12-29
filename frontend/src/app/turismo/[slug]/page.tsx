@@ -42,10 +42,21 @@ export default function PontoDetalhePage() {
                 const atual = data[0];
                 setPonto(atual);
                 if (!atual) return;
-                const ordenar = (lista: any[]) => [...lista].sort((a, b) => {
-                    const mesmoBairro = (x: any) => (x.bairro === atual.bairro ? 0 : 1);
-                    return mesmoBairro(a) - mesmoBairro(b) || Number(b.destaque) - Number(a.destaque);
-                }).slice(0, 3);
+                const distanciaKm = (x: any) => {
+                    if (!atual.latitude || !atual.longitude || !x.latitude || !x.longitude) return null;
+                    const rad = (v: number) => v * Math.PI / 180;
+                    const dLat = rad(Number(x.latitude) - Number(atual.latitude));
+                    const dLon = rad(Number(x.longitude) - Number(atual.longitude));
+                    const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(Number(atual.latitude))) * Math.cos(rad(Number(x.latitude))) * Math.sin(dLon / 2) ** 2;
+                    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                };
+                const ordenar = (lista: any[]) => [...lista]
+                    .map((x: any) => ({ ...x, distancia: distanciaKm(x) }))
+                    .filter((x: any) => x.distancia !== null)
+                    .sort((a: any, b: any) => {
+                        const faixa = (x: any) => Math.floor(x.distancia / 1.5);
+                        return faixa(a) - faixa(b) || Number(b.destaque) - Number(a.destaque) || a.distancia - b.distancia;
+                    }).slice(0, 3);
                 Promise.all([
                     fetch(`${apiUrl}/api/gastronomia/`).then(r => r.json()).catch(() => []),
                     fetch(`${apiUrl}/api/hospedagem/`).then(r => r.json()).catch(() => []),
@@ -182,12 +193,12 @@ export default function PontoDetalhePage() {
                         {perto.comer.length > 0 && (
                             <div className="bg-white rounded-[2.5rem] shadow-xl border border-emerald-50 p-8 space-y-4">
                                 <h2 className="flex items-center gap-2 text-[#1B3022] font-black text-xl uppercase tracking-tighter">
-                                    <UtensilsCrossed className="text-emerald-600" /> Onde comer perto
+                                    <UtensilsCrossed className="text-emerald-600" /> {perto.comer[0].distancia <= 3 ? "Onde comer perto" : "Onde comer na região"}
                                 </h2>
                                 {perto.comer.map((item: any) => (
                                     <Link key={item.id} href={`/${item.slug}`} className="block border-b border-emerald-50 pb-3 last:border-0">
                                         <p className="font-black text-[#1B3022]">{item.nome}</p>
-                                        <p className="text-gray-500 text-xs">{item.bairro}</p>
+                                        <p className="text-gray-500 text-xs">{item.bairro} · a {item.distancia < 1 ? `${Math.round(item.distancia * 1000)} m` : `${item.distancia.toFixed(1).replace(".", ",")} km`}{item.horario_funcionamento ? ` · ${item.horario_funcionamento}` : ""}</p>
                                     </Link>
                                 ))}
                             </div>
@@ -195,12 +206,12 @@ export default function PontoDetalhePage() {
                         {perto.dormir.length > 0 && (
                             <div className="bg-white rounded-[2.5rem] shadow-xl border border-emerald-50 p-8 space-y-4">
                                 <h2 className="flex items-center gap-2 text-[#1B3022] font-black text-xl uppercase tracking-tighter">
-                                    <BedDouble className="text-emerald-600" /> Onde dormir perto
+                                    <BedDouble className="text-emerald-600" /> {perto.dormir[0].distancia <= 3 ? "Onde dormir perto" : "Onde dormir na região"}
                                 </h2>
                                 {perto.dormir.map((item: any) => (
                                     <Link key={item.id} href={`/${item.slug}`} className="block border-b border-emerald-50 pb-3 last:border-0">
                                         <p className="font-black text-[#1B3022]">{item.nome}</p>
-                                        <p className="text-gray-500 text-xs">{item.bairro}</p>
+                                        <p className="text-gray-500 text-xs">{item.bairro} · a {item.distancia < 1 ? `${Math.round(item.distancia * 1000)} m` : `${item.distancia.toFixed(1).replace(".", ",")} km`}{item.horario_funcionamento ? ` · ${item.horario_funcionamento}` : ""}</p>
                                     </Link>
                                 ))}
                             </div>
