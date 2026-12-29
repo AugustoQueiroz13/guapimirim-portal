@@ -96,7 +96,7 @@ export default function HomePage() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      router.push(`/comercio`);
+      router.push(`/busca?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
