@@ -34,6 +34,7 @@ export default function PontoDetalhePage() {
     const [ponto, setPonto] = useState<any>(null);
     const [perto, setPerto] = useState<{ comer: any[]; dormir: any[] }>({ comer: [], dormir: [] });
     const [profissionais, setProfissionais] = useState<any[]>([]);
+    const [fotoAberta, setFotoAberta] = useState<string | null>(null);
 
     useEffect(() => {
         const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
@@ -160,10 +161,24 @@ export default function PontoDetalhePage() {
                         </a>
                     </div>
 
+{ponto.album && ponto.album.length > 0 && (
+                        <div className="space-y-4">
+                            <h2 className="text-2xl font-black text-emerald-950">Galeria de fotos</h2>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                {ponto.album.map((f: any, i: number) => (
+                                    <button key={i} onClick={() => setFotoAberta(f.arquivo || f)} className="overflow-hidden rounded-3xl">
+                                        <img src={f.arquivo || f} alt={`${ponto.nome} foto ${i + 1}`} className="h-48 w-full object-cover hover:scale-105 transition-transform duration-500" />
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
                     {(ponto.regras_acesso || ponto.link_oficial) && (
                         <div className="space-y-3">
                             <h3 className="text-[#1B3022] font-black text-xl uppercase tracking-tighter">Regras de acesso</h3>
-                            {ponto.regras_acesso && <p className="text-gray-600 font-medium whitespace-pre-line">{ponto.regras_acesso}</p>}
+                            
+                    {ponto.regras_acesso && <p className="text-gray-600 font-medium whitespace-pre-line">{ponto.regras_acesso}</p>}
                             {ponto.link_oficial && (
                                 <a href={ponto.link_oficial} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-emerald-600 font-black text-[10px] uppercase tracking-widest hover:underline">
                                     <ExternalLink size={14} /> Página oficial e regras atualizadas
@@ -243,6 +258,11 @@ export default function PontoDetalhePage() {
                     </section>
                 )}
             </div>
+        {fotoAberta && (
+                <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setFotoAberta(null)}>
+                    <img src={fotoAberta} alt={ponto.nome} className="max-h-[90vh] max-w-full rounded-2xl" />
+                </div>
+            )}
         </main>
     );
 }
