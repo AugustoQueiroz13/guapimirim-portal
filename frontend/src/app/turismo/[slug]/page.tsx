@@ -33,6 +33,7 @@ export default function PontoDetalhePage() {
     const params = useParams();
     const [ponto, setPonto] = useState<any>(null);
     const [perto, setPerto] = useState<{ comer: any[]; dormir: any[] }>({ comer: [], dormir: [] });
+    const [profissionais, setProfissionais] = useState<any[]>([]);
 
     useEffect(() => {
         const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
@@ -61,6 +62,13 @@ export default function PontoDetalhePage() {
                     fetch(`${apiUrl}/api/gastronomia/`).then(r => r.json()).catch(() => []),
                     fetch(`${apiUrl}/api/hospedagem/`).then(r => r.json()).catch(() => []),
                 ]).then(([gastro, hosp]) => setPerto({ comer: ordenar(gastro), dormir: ordenar(hosp) }));
+                Promise.all([
+                    fetch(`${apiUrl}/api/guias/?atracao=${params.slug}`).then(r => r.json()).catch(() => []),
+                    fetch(`${apiUrl}/api/agencias/?atracao=${params.slug}`).then(r => r.json()).catch(() => []),
+                ]).then(([g, a]) => setProfissionais([
+                    ...(Array.isArray(g) ? g.map((x: any) => ({ ...x, tipoProf: "Guia" })) : []),
+                    ...(Array.isArray(a) ? a.map((x: any) => ({ ...x, tipoProf: "Agência" })) : []),
+                ]));
             });
     }, [params.slug]);
 
@@ -183,6 +191,22 @@ export default function PontoDetalhePage() {
                                         <h3 className="text-lg font-black uppercase tracking-tighter text-[#1B3022] leading-none">{rel.nome}</h3>
                                     </div>
                                 </Link>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {profissionais.length > 0 && (
+                    <section className="bg-[#1B3022] rounded-[2.5rem] shadow-xl p-8 space-y-4">
+                        <h2 className="text-white font-black text-xl uppercase tracking-tighter">Guias que atendem aqui</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {profissionais.map((prof: any) => (
+                                <div key={`${prof.tipoProf}-${prof.id}`} className="bg-white/10 rounded-3xl p-5 space-y-2">
+                                    <p className="text-emerald-400 text-xs font-black uppercase tracking-widest">{prof.tipoProf}{prof.cadastur_verificado ? " · CADASTUR verificado" : ""}</p>
+                                    <p className="text-white font-black">{prof.nome}</p>
+                                    {prof.especialidades && <p className="text-emerald-50/70 text-xs">{prof.especialidades}</p>}
+                                    {prof.whatsapp && <a href={`https://wa.me/55${String(prof.whatsapp).replace(/\D/g, "")}`} target="_blank" className="inline-block bg-emerald-500 text-white font-black uppercase text-xs px-4 py-2 rounded-xl">WhatsApp</a>}
+                                </div>
                             ))}
                         </div>
                     </section>

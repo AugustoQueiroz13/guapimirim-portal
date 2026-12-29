@@ -13,7 +13,7 @@ export default function AnunciePage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
-    const [planoEscolhido, setPlanoEscolhido] = useState<"GRATUITO" | "OURO">("GRATUITO");
+    const [planoEscolhido, setPlanoEscolhido] = useState<"GRATUITO" | "OURO" | "GUIA" | "AGENCIA">("GRATUITO");
 
     const [formData, setFormData] = useState({
         nome: "",
@@ -32,6 +32,7 @@ export default function AnunciePage() {
         link_cardapio: "",
         instagram: "",
         whatsapp: "",
+        cadastur: "",
         foto_galeria_1: null as File | null,
         foto_galeria_2: null as File | null,
         foto_galeria_3: null as File | null,
@@ -79,6 +80,32 @@ export default function AnunciePage() {
                 setPlanoEscolhido("OURO");
                 setIsModalOpen(true);
             }
+        },
+        {
+            nome: "Guia de Turismo",
+            preco: "R$ 49,00 /ano",
+            desc: "Para guias que atendem as atrações de Guapimirim. Com CADASTUR, o cadastro é gratuito.",
+            features: ["Gratuito para guia com CADASTUR", "Perfil na página de guias", "Aparece nas atrações que atende", "Botão direto de WhatsApp", "Selo CADASTUR após conferência"],
+            btn: "Cadastrar Guia",
+            highlight: false,
+            action: () => {
+                setPlanoEscolhido("GUIA");
+                setFormData(prev => ({ ...prev, categoria: "Guia" }));
+                setIsModalOpen(true);
+            }
+        },
+        {
+            nome: "Agência de Turismo",
+            preco: "R$ 199,00 /ano",
+            desc: "Para agências e operadoras de passeios na região.",
+            features: ["Perfil na página de agências", "Aparece nas atrações que atende", "Botão direto de WhatsApp", "Selo CADASTUR após conferência"],
+            btn: "Cadastrar Agência",
+            highlight: false,
+            action: () => {
+                setPlanoEscolhido("AGENCIA");
+                setFormData(prev => ({ ...prev, categoria: "Agência" }));
+                setIsModalOpen(true);
+            }
         }
     ];
 
@@ -119,7 +146,9 @@ export default function AnunciePage() {
         data.append("opcoes_veganas", String(formData.opcoes_veganas));
         if (formData.foto) data.append("foto", formData.foto);
 
-        if (planoEscolhido === "OURO") {
+        if (planoEscolhido !== "GRATUITO") {
+            data.append("plano", planoEscolhido);
+            data.append("cadastur", formData.cadastur);
             data.append("descricao", formData.descricao);
             data.append("horario_funcionamento", formData.horario_funcionamento);
             data.append("link_cardapio", formData.link_cardapio);
@@ -132,7 +161,7 @@ export default function AnunciePage() {
 
         try {
             const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
-            const url = planoEscolhido === "OURO" 
+            const url = planoEscolhido !== "GRATUITO" 
                 ? `${apiUrl}/api/checkout-ouro/` 
                 : `${apiUrl}/api/cadastros-gratuitos/`;
 
@@ -144,7 +173,7 @@ export default function AnunciePage() {
             if (response.ok) {
                 const resData = await response.json();
                 
-                if (planoEscolhido === "OURO" && resData.url) {
+                if (planoEscolhido !== "GRATUITO" && resData.url) {
                     // Redireciona para o checkout da InfinitePay
                     window.location.href = resData.url;
                     return;
@@ -158,7 +187,7 @@ export default function AnunciePage() {
                     setFormData({
                         nome: "", email: "", endereco: "", telefone: "", categoria: "Comércio", subcategoria: "",
                         faz_entrega: false, pet_friendly: false, opcoes_veganas: false, foto: null,
-                        descricao: "", horario_funcionamento: "", link_cardapio: "", instagram: "", whatsapp: "",
+                        descricao: "", horario_funcionamento: "", link_cardapio: "", instagram: "", whatsapp: "", cadastur: "",
                         foto_galeria_1: null, foto_galeria_2: null, foto_galeria_3: null
                     });
                 }, 3000);
@@ -219,7 +248,7 @@ export default function AnunciePage() {
                             <h2 className="text-[#1B3022] text-4xl font-black uppercase tracking-tighter">Planos de Anúncio</h2>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8 max-w-7xl mx-auto">
                             {planos.map((plano, i) => (
                                 <div key={i} className={`p-12 rounded-[4rem] shadow-2xl flex flex-col ${plano.highlight ? 'bg-[#1B3022] text-white border-4 border-emerald-500 scale-105' : 'bg-white text-[#1B3022] border border-emerald-50'}`}>
                                     <div className="mb-8">
@@ -283,7 +312,7 @@ export default function AnunciePage() {
 
                             <div className="mb-8">
                                 <h2 className="text-3xl font-black uppercase tracking-tighter text-[#1B3022]">
-                                    {planoEscolhido === "OURO" ? "Cadastro Destaque Ouro" : "Cadastro Gratuito"}
+                                    {planoEscolhido === "OURO" ? "Cadastro Destaque Ouro" : planoEscolhido === "GUIA" ? "Cadastro de Guia" : planoEscolhido === "AGENCIA" ? "Cadastro de Agência" : "Cadastro Gratuito"}
                                 </h2>
                                 <p className="text-gray-500 font-medium mt-1">Preencha os dados do seu negócio para entrar no guia.</p>
                             </div>
@@ -324,6 +353,8 @@ export default function AnunciePage() {
                                                 <option value="Gastronomia">Gastronomia</option>
                                                 <option value="Hospedagem">Hospedagem</option>
                                                 <option value="Comércio">Comércio em Geral</option>
+                                                <option value="Guia">Guia de Turismo</option>
+                                                <option value="Agência">Agência de Turismo</option>
                                             </select>
                                         </div>
                                         <div className="space-y-2">
@@ -363,14 +394,14 @@ export default function AnunciePage() {
                                         </label>
                                     </div>
 
-                                    {planoEscolhido === "OURO" && (
+                                    {planoEscolhido !== "GRATUITO" && (
                                         <div className="bg-[#1B3022] text-white p-8 rounded-3xl space-y-6 mt-8 relative overflow-hidden shadow-2xl">
                                             <div className="absolute top-0 right-0 opacity-10 scale-150 rotate-12">
                                                 <Crown size={200} />
                                             </div>
                                             <div className="relative z-10 space-y-6">
                                                 <h3 className="text-xl font-black uppercase tracking-tighter flex items-center gap-2">
-                                                    <Crown className="text-emerald-400" /> Benefícios Exclusivos Ouro
+                                                    <Crown className="text-emerald-400" /> Dados do Plano
                                                 </h3>
                                                 
                                                 <div className="space-y-2">
@@ -389,6 +420,13 @@ export default function AnunciePage() {
                                                     </div>
                                                 </div>
 
+                                                {(planoEscolhido === "GUIA" || planoEscolhido === "AGENCIA") && (
+                                                    <div className="space-y-2">
+                                                        <label className="text-xs font-black uppercase tracking-widest text-emerald-400">Registro CADASTUR</label>
+                                                        <input name="cadastur" value={formData.cadastur} onChange={handleInputChange} placeholder="Número do registro, se tiver" className="w-full bg-white/10 border border-white/20 p-4 rounded-2xl focus:outline-none focus:border-emerald-500 text-white placeholder-white/30" />
+                                                        <p className="text-xs text-white/60">Guia com CADASTUR não paga nada: informe o registro e o cadastro fica aguardando conferência. Informe também na descrição quais atrações você atende.</p>
+                                                    </div>
+                                                )}
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                     <div className="space-y-2">
                                                         <label className="text-xs font-black uppercase tracking-widest text-emerald-400">Instagram</label>
@@ -437,8 +475,8 @@ export default function AnunciePage() {
                                     >
                                         {isSubmitting 
                                             ? "Processando..." 
-                                            : planoEscolhido === "OURO" 
-                                                ? "Ir para Pagamento (R$ 149,00)" 
+                                            : planoEscolhido !== "GRATUITO"
+                                                ? `Ir para Pagamento (${planoEscolhido === "GUIA" ? "R$ 49,00" : planoEscolhido === "AGENCIA" ? "R$ 199,00" : "R$ 149,00"})`
                                                 : "Enviar Cadastro Gratuito"}
                                     </button>
                                 </form>

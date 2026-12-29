@@ -11,6 +11,8 @@ from api.views import (
     HorarioOnibusViewSet,
     CadastroGratuitoViewSet,
     EventoViewSet,
+    GuiaViewSet,
+    AgenciaViewSet,
     EstabelecimentoGlobalView, # <-- Nossa classe mágica importada aqui
     CriarCheckoutOuroView,
     InfinitePayWebhookView
@@ -24,6 +26,8 @@ router.register(r'gastronomia', GastronomiaViewSet)
 router.register(r'comercio', ComercioViewSet)
 router.register(r'cadastros-gratuitos', CadastroGratuitoViewSet, basename='cadastro-gratuito')
 router.register(r'eventos', EventoViewSet, basename='eventos')
+router.register(r'guias', GuiaViewSet, basename='guias')
+router.register(r'agencias', AgenciaViewSet, basename='agencias')
 
 # Corrigindo o conflito: agora o Next.js encontrará os horários de ônibus em /api/horarios/
 router.register(r'horarios', HorarioOnibusViewSet)

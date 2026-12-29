@@ -247,10 +247,14 @@ class CadastroGratuito(models.Model):
         ('Gastronomia', 'Gastronomia'),
         ('Hospedagem', 'Hospedagem'),
         ('Comércio', 'Comércio em Geral'),
+        ('Guia', 'Guia de Turismo'),
+        ('Agência', 'Agência de Turismo'),
     ]
     PLANO_CHOICES = [
         ('GRATUITO', 'Gratuito'),
         ('OURO', 'Ouro'),
+        ('GUIA', 'Guia'),
+        ('AGENCIA', 'Agência'),
     ]
     STATUS_PAGAMENTO_CHOICES = [
         ('PENDENTE', 'Pendente'),
@@ -283,6 +287,8 @@ class CadastroGratuito(models.Model):
     link_cardapio = models.URLField(max_length=500, blank=True, null=True, help_text="Link para cardápio digital ou site")
     instagram = models.CharField(max_length=100, blank=True, null=True, help_text="Ex: @seunegocio")
     whatsapp = models.CharField(max_length=20, blank=True, null=True, help_text="Número do WhatsApp")
+    cadastur = models.CharField(max_length=50, blank=True, null=True, help_text="Registro CADASTUR do guia ou agência")
+    atracoes = models.ManyToManyField('Turismo', blank=True, related_name='cadastros_interessados', help_text="Atrações que o guia ou agência atende")
     foto_galeria_1 = models.ImageField(upload_to='cadastros_pendentes/galeria/', blank=True, null=True)
     foto_galeria_2 = models.ImageField(upload_to='cadastros_pendentes/galeria/', blank=True, null=True)
     foto_galeria_3 = models.ImageField(upload_to='cadastros_pendentes/galeria/', blank=True, null=True)
@@ -308,6 +314,18 @@ class CadastroGratuito(models.Model):
         Retorna o objeto criado.
         """
         eh_ouro = self.plano == 'OURO'
+        if self.categoria in ('Guia', 'Agência'):
+            Modelo = Guia if self.categoria == 'Guia' else Agencia
+            obj = Modelo.objects.create(
+                nome=self.nome, descricao=self.descricao or '', foto=self.foto if self.foto else None,
+                telefone=self.telefone, whatsapp=self.whatsapp or self.telefone, email=self.email,
+                instagram=self.instagram, cadastur=self.cadastur or '', especialidades=self.subcategoria or '',
+                destaque=True,
+            )
+            obj.atracoes.set(self.atracoes.all())
+            self.analisado = True
+            self.save()
+            return obj
         bairro = self._extrair_bairro()
 
         if self.categoria == 'Gastronomia':

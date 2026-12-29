@@ -7,14 +7,16 @@ import os
 import requests
 import uuid
 
-from .models import Turismo, Hospedagem, Comercio, Gastronomia, HorarioOnibus, CadastroGratuito
+from .models import Turismo, Hospedagem, Comercio, Gastronomia, HorarioOnibus, CadastroGratuito, Guia, Agencia
 from .serializers import (
     TurismoSerializer,
     HospedagemSerializer, 
     GastronomiaSerializer, 
     ComercioSerializer, 
     HorarioOnibusSerializer,
-    CadastroGratuitoSerializer
+    CadastroGratuitoSerializer,
+    GuiaSerializer,
+    AgenciaSerializer
 )
 
 # --- BUSCADOR GLOBAL DE SLUGS (Para URLs Limpas) ---
@@ -139,10 +141,16 @@ class CriarCheckoutOuroView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        precos = {'GUIA': (4900, 'Plano Guia Anual - Guia Guapimirim'), 'OURO': (14900, 'Plano Destaque Ouro Anual - Guia Guapimirim'), 'AGENCIA': (19900, 'Plano Agência Anual - Guia Guapimirim')}
+        plano = request.data.get('plano', 'OURO')
+        if plano not in precos:
+            return Response({'erro': 'Plano inválido'}, status=status.HTTP_400_BAD_REQUEST)
         serializer = CadastroGratuitoSerializer(data=request.data)
         if serializer.is_valid():
-            # Salvar como pendente
-            cadastro = serializer.save(plano='OURO', status_pagamento='PENDENTE')
+            cadastro = serializer.save(plano=plano, status_pagamento='PENDENTE')
+            # Guia com CADASTUR não paga: fica pendente de conferência do registro
+            if plano == 'GUIA' and cadastro.cadastur:
+                return Response({'status': 'Cadastro recebido. Guia com CADASTUR não paga, aguardando conferência do registro.'}, status=status.HTTP_201_CREATED)
             
             # Gerar Order NSU único
             order_nsu = f"GUIA-{cadastro.id}-{uuid.uuid4().hex[:8].upper()}"
@@ -155,8 +163,8 @@ class CriarCheckoutOuroView(APIView):
                 "items": [
                     {
                         "quantity": 1,
-                        "price": 14900,  # Valor em centavos (R$ 149,00)
-                        "description": "Plano Destaque Ouro Anual - Guia Guapimirim"
+                        "price": precos[plano][0],
+                        "description": precos[plano][1]
                     }
                 ],
                 "order_nsu": order_nsu,
@@ -197,7 +205,10 @@ class InfinitePayWebhookView(APIView):
         paid_amount = data.get("paid_amount")
 
         # Verifica se existe order_nsu e se o pagamento cobriu o valor
-        if order_nsu and capture_method and paid_amount and int(paid_amount) >= 14900:
+        precos = {'GUIA': 4900, 'OURO': 14900, 'AGENCIA': 19900}
+        cadastro_conf = CadastroGratuito.objects.filter(order_id=order_nsu).first() if order_nsu else None
+        valor_minimo = precos.get(cadastro_conf.plano, 14900) if cadastro_conf else 14900
+        if order_nsu and capture_method and paid_amount and int(paid_amount) >= valor_minimo:
             cadastro = CadastroGratuito.objects.filter(order_id=order_nsu).first()
             if cadastro and cadastro.status_pagamento != 'APROVADO':
                 # Atualizar status de pagamento

@@ -1,6 +1,6 @@
 from django.contrib import admin, messages
 from django.utils.html import format_html
-from .models import Turismo, TurismoFoto, Comercio, Gastronomia, Hospedagem, HorarioOnibus, CadastroGratuito, Evento
+from .models import Turismo, TurismoFoto, Comercio, Gastronomia, Hospedagem, HorarioOnibus, CadastroGratuito, Evento, Guia, Agencia
 
 class TurismoFotoInline(admin.TabularInline):
     model = TurismoFoto
