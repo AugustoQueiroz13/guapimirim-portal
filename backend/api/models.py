@@ -41,6 +41,28 @@ class Comercio(models.Model):
 
 # --- TURISMO ---
 class Turismo(models.Model):
+    TIPOS = [
+        ('POCO_CACHOEIRA', 'Poço / Cachoeira'),
+        ('TRILHA', 'Trilha'),
+        ('PICO_MONTANHA', 'Pico / Montanha'),
+        ('MIRANTE', 'Mirante'),
+        ('RIO', 'Rio'),
+        ('PARQUE', 'Parque / Área Protegida'),
+        ('HISTORICO', 'Histórico / Cultural'),
+        ('PASSEIO', 'Passeio'),
+    ]
+    DIFICULDADES = [
+        ('LEVE', 'Leve'),
+        ('MODERADO', 'Moderado'),
+        ('DIFICIL', 'Difícil'),
+        ('TECNICO', 'Técnico'),
+    ]
+    GUIA_OPCOES = [
+        ('NAO', 'Não precisa'),
+        ('RECOMENDADO', 'Recomendado'),
+        ('OBRIGATORIO', 'Obrigatório na prática'),
+    ]
+
     nome = models.CharField(max_length=200, default='Nome Aqui')
     slug = models.SlugField(unique=True, blank=True) # Ex: dedo-de-deus
     foto = models.ImageField(upload_to='turismo/', null=True, blank=True)
@@ -50,6 +72,23 @@ class Turismo(models.Model):
     descricao_completa = models.TextField() # Texto longo com detalhes
     como_chegar = models.TextField() # Instruções específicas
     destaque = models.BooleanField(default=False)
+
+    # --- CAMPOS DA ETAPA 1: MAPA, REGRAS E LINKS INTERNOS ---
+    tipo = models.CharField(max_length=20, choices=TIPOS, blank=True, default='')
+    latitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
+    dificuldade = models.CharField(max_length=20, choices=DIFICULDADES, blank=True, default='')
+    tempo_visita = models.CharField(max_length=100, blank=True, default='', help_text="Ex: 2 a 3 horas")
+    distancia_trilha = models.CharField(max_length=100, blank=True, default='', help_text="Ex: 1,2 km ida e volta")
+    custo_acesso = models.CharField(max_length=200, blank=True, default='', help_text="Ex: Gratuito, com identificação")
+    horario_funcionamento = models.CharField(max_length=200, blank=True, default='')
+    precisa_guia = models.CharField(max_length=20, choices=GUIA_OPCOES, blank=True, default='')
+    link_oficial = models.URLField(max_length=500, blank=True, default='')
+    regras_acesso = models.TextField(blank=True, default='')
+    melhor_epoca = models.CharField(max_length=200, blank=True, default='')
+    alerta_seguranca = models.TextField(blank=True, default='')
+    ultima_conferencia = models.DateField(null=True, blank=True)
+    relacionadas = models.ManyToManyField('self', blank=True, symmetrical=True)
     
     def save(self, *args, **kwargs):
         if not self.slug:

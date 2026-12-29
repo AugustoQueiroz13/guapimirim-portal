@@ -9,9 +9,17 @@ class TurismoFotoInline(admin.TabularInline):
 @admin.register(Turismo)
 class TurismoAdmin(admin.ModelAdmin):
     inlines = [TurismoFotoInline] # Insere a galeria dentro do cadastro principal
-    list_display = ('nome', 'bairro', 'destaque')
+    list_display = ('nome', 'tipo', 'bairro', 'destaque', 'ultima_conferencia')
     prepopulated_fields = {'slug': ('nome',)}
-    list_filter = ('bairro', 'destaque')
+    list_filter = ('tipo', 'bairro', 'destaque')
+    filter_horizontal = ('relacionadas',)
+    fieldsets = (
+        (None, {'fields': ('nome', 'slug', 'tipo', 'foto', 'bairro', 'endereco', 'destaque')}),
+        ('Textos', {'fields': ('introducao', 'descricao_completa', 'como_chegar')}),
+        ('Mapa e acesso', {'fields': ('latitude', 'longitude', 'horario_funcionamento', 'custo_acesso', 'regras_acesso', 'link_oficial')}),
+        ('Visita e segurança', {'fields': ('dificuldade', 'tempo_visita', 'distancia_trilha', 'precisa_guia', 'melhor_epoca', 'alerta_seguranca', 'ultima_conferencia')}),
+        ('Links internos', {'fields': ('relacionadas',)}),
+    )
     
 @admin.register(Hospedagem)
 class HospedagemAdmin(admin.ModelAdmin):

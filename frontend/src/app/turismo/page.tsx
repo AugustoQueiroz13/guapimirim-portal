@@ -16,11 +16,22 @@ interface PontoTuristico {
     id: number;
     nome: string;
     slug: string;
-    categoria: string; // Ex: 'CACHOEIRA', 'TRILHA', 'HISTORIA'
+    tipo: string;
     introducao: string;
     foto: string | null;
     bairro: string;
 }
+
+const ROTULOS_TIPO: Record<string, string> = {
+    POCO_CACHOEIRA: "Poço / Cachoeira",
+    TRILHA: "Trilha",
+    PICO_MONTANHA: "Pico / Montanha",
+    MIRANTE: "Mirante",
+    RIO: "Rio",
+    PARQUE: "Parque / Área Protegida",
+    HISTORICO: "Histórico / Cultural",
+    PASSEIO: "Passeio",
+};
 
 export default function TurismoPage() {
     const [pontos, setPontos] = useState<PontoTuristico[]>([]);
@@ -58,7 +69,7 @@ export default function TurismoPage() {
     // Lógica de Filtragem
     const pontosFiltrados = filtro === "TODOS"
         ? pontos
-        : pontos.filter((p) => p.categoria === filtro);
+        : pontos.filter((p) => p.tipo === filtro);
 
     return (
         <div className="flex flex-col min-h-screen bg-[#F8FAF9]">
@@ -95,10 +106,14 @@ export default function TurismoPage() {
                     <nav className="flex justify-center md:justify-start gap-3 -mt-8 overflow-x-auto pb-6 scrollbar-hide">
                         {[
                             { id: "TODOS", label: "Tudo", icon: LayoutGrid },
-                            { id: "CACHOEIRA", label: "Cachoeiras", icon: Waves },
-                            { id: "TRILHA", label: "Trilhas", icon: Mountain }, // Mountain para trilhas/montanha
-                            { id: "HISTORIA", label: "História", icon: Landmark },
+                            { id: "POCO_CACHOEIRA", label: "Poços e Cachoeiras", icon: Waves },
+                            { id: "TRILHA", label: "Trilhas", icon: Mountain },
+                            { id: "PICO_MONTANHA", label: "Picos", icon: Mountain },
+                            { id: "MIRANTE", label: "Mirantes", icon: Camera },
+                            { id: "RIO", label: "Rios", icon: Waves },
+                            { id: "HISTORICO", label: "História", icon: Landmark },
                             { id: "PARQUE", label: "Parques", icon: Trees },
+                            { id: "PASSEIO", label: "Passeios", icon: LayoutGrid },
                         ].map((item) => (
                             <button
                                 key={item.id}
@@ -153,7 +168,7 @@ export default function TurismoPage() {
 
                                                     <div className="p-8 space-y-4 flex flex-col flex-grow">
                                                         <div>
-                                                            <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mb-1">{ponto.categoria}</p>
+                                                            <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mb-1">{ROTULOS_TIPO[ponto.tipo] || ponto.tipo}</p>
                                                             <h3 className="text-2xl font-black uppercase tracking-tighter text-[#1B3022] leading-none mb-3">{ponto.nome}</h3>
                                                             <p className="text-gray-500 text-xs font-medium leading-relaxed italic line-clamp-3">
                                                                 {ponto.introducao}

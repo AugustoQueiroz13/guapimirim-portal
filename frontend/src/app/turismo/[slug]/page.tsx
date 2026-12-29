@@ -2,26 +2,79 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { MapPin, Navigation, ArrowLeft, Info } from "lucide-react";
+import { MapPin, Navigation, ArrowLeft, Clock, Ticket, Mountain, Compass, AlertTriangle, ExternalLink, UtensilsCrossed, BedDouble } from "lucide-react";
 import Link from "next/link";
+
+const ROTULOS_TIPO: Record<string, string> = {
+    POCO_CACHOEIRA: "Poço / Cachoeira",
+    TRILHA: "Trilha",
+    PICO_MONTANHA: "Pico / Montanha",
+    MIRANTE: "Mirante",
+    RIO: "Rio",
+    PARQUE: "Parque / Área Protegida",
+    HISTORICO: "Histórico / Cultural",
+    PASSEIO: "Passeio",
+};
+
+const ROTULOS_DIFICULDADE: Record<string, string> = {
+    LEVE: "Leve",
+    MODERADO: "Moderado",
+    DIFICIL: "Difícil",
+    TECNICO: "Técnico",
+};
+
+const ROTULOS_GUIA: Record<string, string> = {
+    NAO: "Não precisa de guia",
+    RECOMENDADO: "Guia recomendado",
+    OBRIGATORIO: "Guia obrigatório na prática",
+};
 
 export default function PontoDetalhePage() {
     const params = useParams();
     const [ponto, setPonto] = useState<any>(null);
+    const [perto, setPerto] = useState<{ comer: any[]; dormir: any[] }>({ comer: [], dormir: [] });
 
     useEffect(() => {
-        // Busca o ponto específico pelo slug
         const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
         fetch(`${apiUrl}/api/turismo/?slug=${params.slug}`)
             .then(res => res.json())
-            .then(data => setPonto(data[0])); // Pega o primeiro resultado do filtro
+            .then(data => {
+                const atual = data[0];
+                setPonto(atual);
+                if (!atual) return;
+                const ordenar = (lista: any[]) => [...lista].sort((a, b) => {
+                    const mesmoBairro = (x: any) => (x.bairro === atual.bairro ? 0 : 1);
+                    return mesmoBairro(a) - mesmoBairro(b) || Number(b.destaque) - Number(a.destaque);
+                }).slice(0, 3);
+                Promise.all([
+                    fetch(`${apiUrl}/api/gastronomia/`).then(r => r.json()).catch(() => []),
+                    fetch(`${apiUrl}/api/hospedagem/`).then(r => r.json()).catch(() => []),
+                ]).then(([gastro, hosp]) => setPerto({ comer: ordenar(gastro), dormir: ordenar(hosp) }));
+            });
     }, [params.slug]);
 
     if (!ponto) return <div className="pt-40 text-center font-black uppercase">Carregando detalhes...</div>;
 
+    const temCoordenadas = ponto.latitude && ponto.longitude;
+    const mapaEmbed = temCoordenadas
+        ? `https://maps.google.com/maps?q=${ponto.latitude},${ponto.longitude}&t=&z=15&ie=UTF8&iwloc=&output=embed`
+        : `https://maps.google.com/maps?q=${encodeURIComponent(ponto.endereco + ", Guapimirim RJ")}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+    const mapaRota = temCoordenadas
+        ? `https://www.google.com/maps/dir/?api=1&destination=${ponto.latitude},${ponto.longitude}`
+        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ponto.endereco + ", Guapimirim RJ")}`;
+
+    const ficha = [
+        ponto.dificuldade && { icon: Mountain, rotulo: "Dificuldade", valor: ROTULOS_DIFICULDADE[ponto.dificuldade] || ponto.dificuldade },
+        ponto.tempo_visita && { icon: Clock, rotulo: "Tempo de visita", valor: ponto.tempo_visita },
+        ponto.distancia_trilha && { icon: Compass, rotulo: "Distância", valor: ponto.distancia_trilha },
+        ponto.custo_acesso && { icon: Ticket, rotulo: "Custo de acesso", valor: ponto.custo_acesso },
+        ponto.horario_funcionamento && { icon: Clock, rotulo: "Horário", valor: ponto.horario_funcionamento },
+        ponto.precisa_guia && { icon: Compass, rotulo: "Guia", valor: ROTULOS_GUIA[ponto.precisa_guia] || ponto.precisa_guia },
+        ponto.melhor_epoca && { icon: Clock, rotulo: "Melhor época", valor: ponto.melhor_epoca },
+    ].filter(Boolean) as any[];
+
     return (
         <main className="min-h-screen bg-[#F8FAF9] pb-20">
-            {/* Header com a Foto de Fundo */}
             <div className="h-[70vh] relative overflow-hidden rounded-b-[5rem] shadow-2xl">
                 <img src={ponto.foto} className="w-full h-full object-cover" alt={ponto.nome} />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1B3022] via-[#1B3022]/20 to-transparent"></div>
@@ -30,17 +83,42 @@ export default function PontoDetalhePage() {
                         <ArrowLeft size={14} /> Voltar para Turismo
                     </Link>
                     <h1 className="text-white text-5xl md:text-8xl font-black uppercase tracking-tighter leading-none">{ponto.nome}</h1>
+                    {ponto.tipo && (
+                        <span className="inline-block mt-4 bg-emerald-500 text-white px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
+                            {ROTULOS_TIPO[ponto.tipo] || ponto.tipo}
+                        </span>
+                    )}
                 </div>
             </div>
 
             <div className="max-w-4xl mx-auto px-6 -mt-10 relative z-10 space-y-12">
-                {/* Texto e Informações */}
                 <div className="bg-white p-12 rounded-[4rem] shadow-2xl border border-emerald-50 space-y-8">
                     <div className="flex flex-wrap gap-4 items-center border-b border-emerald-50 pb-6">
                         <div className="flex items-center gap-2 text-emerald-600 font-black text-xs uppercase tracking-widest">
                             <MapPin size={16} /> {ponto.bairro}
                         </div>
+                        {ponto.endereco && <span className="text-gray-500 text-xs font-medium">{ponto.endereco}</span>}
                     </div>
+
+                    {ficha.length > 0 && (
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            {ficha.map((item) => (
+                                <div key={item.rotulo} className="bg-emerald-50 rounded-3xl p-5 space-y-1">
+                                    <p className="flex items-center gap-2 text-emerald-600 font-black text-[10px] uppercase tracking-widest">
+                                        <item.icon size={14} /> {item.rotulo}
+                                    </p>
+                                    <p className="text-[#1B3022] font-bold text-sm">{item.valor}</p>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {ponto.alerta_seguranca && (
+                        <div className="bg-amber-50 border border-amber-200 rounded-[2rem] p-6 flex gap-3">
+                            <AlertTriangle className="text-amber-600 flex-shrink-0" />
+                            <p className="text-amber-900 font-medium text-sm">{ponto.alerta_seguranca}</p>
+                        </div>
+                    )}
 
                     <div className="prose prose-emerald max-w-none text-gray-600 leading-relaxed text-lg text-justify whitespace-pre-line">
                         <h2 className="text-[#1B3022] font-black text-3xl uppercase tracking-tighter mb-4">Sobre o local</h2>
@@ -51,9 +129,81 @@ export default function PontoDetalhePage() {
                         <h3 className="text-[#1B3022] font-black text-xl uppercase tracking-tighter flex items-center gap-2">
                             <Navigation className="text-emerald-600" /> Como Chegar
                         </h3>
-                        <p className="text-gray-600 font-medium italic">{ponto.como_chegar}</p>
+                        <p className="text-gray-600 font-medium italic whitespace-pre-line">{ponto.como_chegar}</p>
+                        <div className="overflow-hidden rounded-[2rem] border border-emerald-100">
+                            <iframe src={mapaEmbed} className="w-full h-72" loading="lazy" title={`Mapa de ${ponto.nome}`} />
+                        </div>
+                        <a href={mapaRota} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#1B3022] text-white px-6 py-3 rounded-full font-black text-[10px] uppercase tracking-widest hover:bg-emerald-500 transition-colors">
+                            <Navigation size={14} /> Abrir no Google Maps
+                        </a>
                     </div>
+
+                    {(ponto.regras_acesso || ponto.link_oficial) && (
+                        <div className="space-y-3">
+                            <h3 className="text-[#1B3022] font-black text-xl uppercase tracking-tighter">Regras de acesso</h3>
+                            {ponto.regras_acesso && <p className="text-gray-600 font-medium whitespace-pre-line">{ponto.regras_acesso}</p>}
+                            {ponto.link_oficial && (
+                                <a href={ponto.link_oficial} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-emerald-600 font-black text-[10px] uppercase tracking-widest hover:underline">
+                                    <ExternalLink size={14} /> Página oficial e regras atualizadas
+                                </a>
+                            )}
+                        </div>
+                    )}
+
+                    {ponto.ultima_conferencia && (
+                        <p className="text-gray-400 text-xs font-medium">
+                            Informações conferidas em {new Date(ponto.ultima_conferencia + "T12:00:00").toLocaleDateString("pt-BR")}. Regras e horários podem mudar, confirme antes de ir.
+                        </p>
+                    )}
                 </div>
+
+                {ponto.relacionadas?.length > 0 && (
+                    <section className="space-y-6">
+                        <h2 className="text-[#1B3022] font-black text-3xl uppercase tracking-tighter">Continue explorando</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {ponto.relacionadas.map((rel: any) => (
+                                <Link key={rel.id} href={`/turismo/${rel.slug}`} className="bg-white rounded-[2.5rem] overflow-hidden shadow-xl border border-emerald-50 group hover:-translate-y-1 transition-all">
+                                    {rel.foto && <img src={rel.foto} alt={rel.nome} className="h-40 w-full object-cover group-hover:scale-105 transition-transform duration-500" />}
+                                    <div className="p-6 space-y-1">
+                                        <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">{ROTULOS_TIPO[rel.tipo] || rel.bairro}</p>
+                                        <h3 className="text-lg font-black uppercase tracking-tighter text-[#1B3022] leading-none">{rel.nome}</h3>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {(perto.comer.length > 0 || perto.dormir.length > 0) && (
+                    <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {perto.comer.length > 0 && (
+                            <div className="bg-white rounded-[2.5rem] shadow-xl border border-emerald-50 p-8 space-y-4">
+                                <h2 className="flex items-center gap-2 text-[#1B3022] font-black text-xl uppercase tracking-tighter">
+                                    <UtensilsCrossed className="text-emerald-600" /> Onde comer perto
+                                </h2>
+                                {perto.comer.map((item: any) => (
+                                    <Link key={item.id} href={`/${item.slug}`} className="block border-b border-emerald-50 pb-3 last:border-0">
+                                        <p className="font-black text-[#1B3022]">{item.nome}</p>
+                                        <p className="text-gray-500 text-xs">{item.bairro}</p>
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
+                        {perto.dormir.length > 0 && (
+                            <div className="bg-white rounded-[2.5rem] shadow-xl border border-emerald-50 p-8 space-y-4">
+                                <h2 className="flex items-center gap-2 text-[#1B3022] font-black text-xl uppercase tracking-tighter">
+                                    <BedDouble className="text-emerald-600" /> Onde dormir perto
+                                </h2>
+                                {perto.dormir.map((item: any) => (
+                                    <Link key={item.id} href={`/${item.slug}`} className="block border-b border-emerald-50 pb-3 last:border-0">
+                                        <p className="font-black text-[#1B3022]">{item.nome}</p>
+                                        <p className="text-gray-500 text-xs">{item.bairro}</p>
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                )}
             </div>
         </main>
     );

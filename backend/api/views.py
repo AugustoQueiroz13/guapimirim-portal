@@ -70,7 +70,10 @@ class TurismoViewSet(viewsets.ModelViewSet):
         slug = self.request.query_params.get('slug')
         if slug is not None:
             queryset = queryset.filter(slug=slug)
-        return queryset
+        tipo = self.request.query_params.get('tipo')
+        if tipo is not None:
+            queryset = queryset.filter(tipo=tipo)
+        return queryset.order_by('-destaque', 'nome')
 
 # --- TRANSPORTE ---
 class HorarioOnibusViewSet(viewsets.ReadOnlyModelViewSet):

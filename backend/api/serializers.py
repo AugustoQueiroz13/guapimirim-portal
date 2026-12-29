@@ -11,8 +11,14 @@ class TurismoFotoSerializer(serializers.ModelSerializer):
         model = TurismoFoto
         fields = ['id', 'arquivo']
 
+class TurismoRelacionadaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Turismo
+        fields = ['id', 'nome', 'slug', 'tipo', 'foto', 'bairro']
+
 class TurismoSerializer(serializers.ModelSerializer):
     album = TurismoFotoSerializer(many=True, read_only=True)
+    relacionadas = TurismoRelacionadaSerializer(many=True, read_only=True)
 
     class Meta:
         model = Turismo
