@@ -26,9 +26,9 @@ export default function Header() {
                 <Link href="/" className="flex items-center gap-3 group">
                     {/* Imagem da Logo Revisada - Versão Branca Monocromática */}
                     <img
-                        src="/logo-guia-guapi-white-rev.png"
-                        alt="Guia Guapi Logo - Dedo de Deus"
-                        className="w-10 h-10 object-contain group-hover:scale-105 transition-transform"
+                        src="/simbolo-guia-guapimirim.svg"
+                        alt="Guia Guapimirim, terra do Dedo de Deus"
+                        className="w-12 h-12 object-contain bg-white/95 rounded-full p-1 shadow-lg group-hover:scale-105 transition-transform"
                     />
 
                     <div className="flex flex-col">
