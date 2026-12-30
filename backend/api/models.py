@@ -10,6 +10,7 @@ class Comercio(models.Model):
         ('VESTUARIO', 'Vestuário'),
         ('ELETRONICOS', 'Eletrônicos'),
         ('SERVICOS', 'Serviços'),
+        ('ACADEMIA', 'Academia'),
         ('VARIEDADES', 'Variedades'),
     ]
 

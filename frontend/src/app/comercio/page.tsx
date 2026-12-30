@@ -5,7 +5,7 @@ import Header from "../../components/Header";
 import {
     ShoppingBag, MapPin, Phone, MessageCircle, ArrowLeft,
     LayoutGrid, Shirt, Smartphone, Wrench, Package, Search,
-    ShoppingCart, Pill, Dog, Star
+    ShoppingCart, Pill, Dog, Star, Dumbbell
 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -106,6 +106,7 @@ export default function ComercioPage() {
                             { id: "VESTUARIO", label: "Vestuário", icon: Shirt },
                             { id: "ELETRONICOS", label: "Eletrônicos", icon: Smartphone },
                             { id: "SERVICOS", label: "Serviços", icon: Wrench },
+                            { id: "ACADEMIA", label: "Academias", icon: Dumbbell },
                             { id: "VARIEDADES", label: "Variedades", icon: Package },
                         ].map((item) => (
                             <button
