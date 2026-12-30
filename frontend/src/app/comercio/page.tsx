@@ -168,26 +168,30 @@ export default function ComercioPage() {
                                                         </div>
 
                                                         <div className="flex gap-3 pt-2">
-                                                            <button
-                                                                onClick={(e) => {
-                                                                    e.preventDefault();
-                                                                    e.stopPropagation();
-                                                                    window.location.href = `tel:${loja.telefone}`;
-                                                                }}
-                                                                className="flex items-center justify-center gap-1.5 text-[#1B3022] font-black text-[9px] uppercase bg-emerald-50 px-3 py-2 rounded-xl flex-1 hover:bg-emerald-100 transition-colors"
-                                                            >
-                                                                <Phone size={12} className="text-emerald-500" /> Ligar
-                                                            </button>
-                                                            <button
-                                                                onClick={(e) => {
-                                                                    e.preventDefault();
-                                                                    e.stopPropagation();
-                                                                    window.open(getWhatsappLink(loja.telefone), '_blank');
-                                                                }}
-                                                                className="flex items-center justify-center gap-1.5 text-white font-black text-[9px] uppercase bg-emerald-500 px-3 py-2 rounded-xl flex-[2] hover:bg-emerald-600 shadow-md transition-colors shadow-emerald-200"
-                                                            >
-                                                                <MessageCircle size={12} /> WhatsApp
-                                                            </button>
+                                                            {loja.telefone && (
+                                                                <button
+                                                                    onClick={(e) => {
+                                                                        e.preventDefault();
+                                                                        e.stopPropagation();
+                                                                        window.open(getWhatsappLink(loja.telefone), '_blank');
+                                                                    }}
+                                                                    className="flex items-center justify-center gap-1.5 text-white font-black text-[9px] uppercase bg-emerald-500 px-3 py-2 rounded-xl flex-1 hover:bg-emerald-600 shadow-md transition-colors shadow-emerald-200"
+                                                                >
+                                                                    <MessageCircle size={12} /> WhatsApp
+                                                                </button>
+                                                            )}
+                                                            {loja.instagram && (
+                                                                <button
+                                                                    onClick={(e) => {
+                                                                        e.preventDefault();
+                                                                        e.stopPropagation();
+                                                                        window.open(loja.instagram, '_blank');
+                                                                    }}
+                                                                    className="flex items-center justify-center gap-1.5 text-[#1B3022] font-black text-[9px] uppercase bg-emerald-50 px-3 py-2 rounded-xl flex-1 hover:bg-emerald-100 transition-colors"
+                                                                >
+                                                                    Site / Rede social
+                                                                </button>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>
