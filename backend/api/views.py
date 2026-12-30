@@ -271,3 +271,23 @@ class AgenciaViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 
+
+
+class UploadFotoTemporarioView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        slug = request.data.get('slug')
+        foto = request.FILES.get('foto')
+        campo = request.data.get('campo', 'galeria')
+        if not slug or not foto:
+            return Response({'erro': 'slug e foto obrigatorios'}, status=400)
+        turismo = Turismo.objects.filter(slug=slug).first()
+        if not turismo:
+            return Response({'erro': 'nao encontrado'}, status=404)
+        if campo == 'capa':
+            turismo.foto = foto
+            turismo.save()
+            return Response({'ok': True, 'url': turismo.foto.url})
+        registro = TurismoFoto.objects.create(turismo=turismo, arquivo=foto, nome='Mirante do Limoeiro', categoria='PARQUES')
+        return Response({'ok': True, 'id': registro.id, 'url': registro.arquivo.url})
