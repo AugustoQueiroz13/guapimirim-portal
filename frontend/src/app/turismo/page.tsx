@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import {
-    Camera, MapPin, ArrowRight, LayoutGrid, Mountain, Waves, Landmark, Trees, ArrowLeft
+    Camera, MapPin, ArrowRight, LayoutGrid, Mountain, Waves, Landmark, Trees, ArrowLeft, Church
 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -70,7 +70,7 @@ export default function TurismoPage() {
     // Lógica de Filtragem
     const pontosFiltradosBase = filtro === "TODOS"
         ? pontos
-        : pontos.filter((p) => p.tipo === filtro);
+        : pontos.filter((p: any) => p.tipo === filtro || p.tipo_secundario === filtro);
 
     const normalizar = (t: string) => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const pontosFiltrados = pontosFiltradosBase.filter((item: any) => !busca || normalizar([item.nome, item.bairro, item.descricao_completa, item.introducao].filter(Boolean).join(" ")).includes(normalizar(busca)));
@@ -119,6 +119,7 @@ export default function TurismoPage() {
                             { id: "MIRANTE", label: "Mirantes", icon: Camera },
                             { id: "RIO", label: "Rios", icon: Waves },
                             { id: "HISTORICO", label: "História", icon: Landmark },
+                            { id: "CAPELA", label: "Capelas", icon: Church },
                             { id: "PARQUE", label: "Parques", icon: Trees },
                             { id: "PASSEIO", label: "Passeios", icon: LayoutGrid },
                         ].map((item) => (

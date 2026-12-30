@@ -54,6 +54,7 @@ class Turismo(models.Model):
         ('PARQUE', 'Parque / Área Protegida'),
         ('HISTORICO', 'Histórico / Cultural'),
         ('PASSEIO', 'Passeio'),
+        ('CAPELA', 'Capela'),
     ]
     DIFICULDADES = [
         ('LEVE', 'Leve'),
@@ -79,6 +80,7 @@ class Turismo(models.Model):
 
     # --- CAMPOS DA ETAPA 1: MAPA, REGRAS E LINKS INTERNOS ---
     tipo = models.CharField(max_length=20, choices=TIPOS, blank=True, default='')
+    tipo_secundario = models.CharField(max_length=20, choices=TIPOS, blank=True, default='')
     latitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
     longitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
     dificuldade = models.CharField(max_length=20, choices=DIFICULDADES, blank=True, default='')
