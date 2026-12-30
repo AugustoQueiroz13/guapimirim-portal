@@ -173,11 +173,11 @@ export default function ComercioPage() {
                                                                     onClick={(e) => {
                                                                         e.preventDefault();
                                                                         e.stopPropagation();
-                                                                        window.open(getWhatsappLink(loja.telefone), '_blank');
+                                                                        const digitos = loja.telefone.replace(/\D/g, ''); if (digitos.length >= 11) window.open(getWhatsappLink(loja.telefone), '_blank'); else window.location.href = `tel:${loja.telefone}`;
                                                                     }}
                                                                     className="flex items-center justify-center gap-1.5 text-white font-black text-[9px] uppercase bg-emerald-500 px-3 py-2 rounded-xl flex-1 hover:bg-emerald-600 shadow-md transition-colors shadow-emerald-200"
                                                                 >
-                                                                    <MessageCircle size={12} /> WhatsApp
+                                                                    <MessageCircle size={12} /> {loja.telefone.replace(/\D/g, '').length >= 11 ? 'WhatsApp' : 'Ligar'}
                                                                 </button>
                                                             )}
                                                             {loja.instagram && (
