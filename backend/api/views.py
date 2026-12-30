@@ -278,15 +278,3 @@ class AgenciaViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 
-
-class UploadFotoTemporarioView(APIView):
-    permission_classes = [AllowAny]
-    def post(self, request):
-        slug = request.data.get('slug'); foto = request.FILES.get('foto')
-        if not slug or not foto:
-            return Response({'erro': 'slug e foto obrigatorios'}, status=400)
-        obj = Turismo.objects.filter(slug=slug).first()
-        if not obj:
-            return Response({'erro': 'nao encontrado'}, status=404)
-        obj.foto = foto; obj.save(update_fields=['foto'])
-        return Response({'ok': True, 'foto': obj.foto.url})
