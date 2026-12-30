@@ -271,17 +271,3 @@ class AgenciaViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 
-
-class UploadFotoTemporarioView(APIView):
-    permission_classes = [AllowAny]
-
-    def post(self, request):
-        slug = request.data.get('slug')
-        foto = request.FILES.get('foto')
-        if not slug or not foto:
-            return Response({'erro': 'slug e foto obrigatorios'}, status=400)
-        turismo = Turismo.objects.filter(slug=slug).first()
-        if not turismo:
-            return Response({'erro': 'nao encontrado'}, status=404)
-        registro = TurismoFoto.objects.create(turismo=turismo, arquivo=foto, nome='Museu Von Martius', categoria='HISTORIA')
-        return Response({'ok': True, 'id': registro.id, 'url': registro.arquivo.url})
