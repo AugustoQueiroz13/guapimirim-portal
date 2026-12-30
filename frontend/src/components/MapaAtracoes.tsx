@@ -48,7 +48,14 @@ export default function MapaAtracoes({ pontos, selecionado }: { pontos: any[]; s
                 marcadoresRef.current[p.slug] = marcador;
                 limites.push([p.latitude, p.longitude]);
             });
-            if (limites.length && !selecionado) mapa.fitBounds(limites, { padding: [30, 30] });
+            try {
+                const resp = await fetch("https://servicodados.ibge.gov.br/api/v3/malhas/municipios/3301850?formato=application/vnd.geo+json&qualidade=minima");
+                const geo = await resp.json();
+                const limite = L.geoJSON(geo, { style: { color: "#059669", weight: 3, fillOpacity: 0.05 } }).addTo(mapa);
+                if (!selecionado) mapa.fitBounds(limite.getBounds(), { padding: [20, 20] });
+            } catch {
+                if (limites.length && !selecionado) mapa.fitBounds(limites, { padding: [30, 30] });
+            }
         }
         iniciar();
         return () => { cancelado = true; };
