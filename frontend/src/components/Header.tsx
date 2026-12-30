@@ -20,7 +20,8 @@ export default function Header() {
 
     return (
         <nav className="absolute top-0 left-0 w-full z-[100] font-sans">
-            <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[140px] bg-gradient-to-b from-black/55 via-black/30 to-transparent" />
+            <div className="relative max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
 
                 {/* Logo Guia Guapimirim - Atualizado com a Logo Revisada */}
                 <Link href="/" className="flex items-center gap-3 group">
@@ -49,7 +50,7 @@ export default function Header() {
                         <Link
                             key={item.label}
                             href={item.href}
-                            className="text-white/80 hover:text-white flex items-center gap-2 text-[13px] font-bold transition-colors whitespace-nowrap"
+                            className="text-white/90 hover:text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)] flex items-center gap-2 text-[13px] font-bold transition-colors whitespace-nowrap"
                         >
                             <item.icon className="w-4 h-4 text-emerald-400" />
                             {item.label}
