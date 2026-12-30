@@ -1,0 +1,51 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+export default function MapaAtracoes({ pontos, selecionado }: { pontos: any[]; selecionado: any }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const mapaRef = useRef<any>(null);
+    const marcadoresRef = useRef<Record<string, any>>({});
+
+    useEffect(() => {
+        let cancelado = false;
+        async function iniciar() {
+            if (!(window as any).L) {
+                await new Promise<void>((resolve) => {
+                    const css = document.createElement("link");
+                    css.rel = "stylesheet";
+                    css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+                    document.head.appendChild(css);
+                    const script = document.createElement("script");
+                    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+                    script.onload = () => resolve();
+                    document.body.appendChild(script);
+                });
+            }
+            if (cancelado || !ref.current || mapaRef.current) return;
+            const L = (window as any).L;
+            const mapa = L.map(ref.current).setView([-22.52, -42.99], 12);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: "© OpenStreetMap",
+            }).addTo(mapa);
+            mapaRef.current = mapa;
+            pontos.forEach((p) => {
+                if (!p.latitude || !p.longitude) return;
+                const marcador = L.marker([p.latitude, p.longitude]).addTo(mapa);
+                marcador.bindPopup(`<strong>${p.nome}</strong><br/>${p.bairro || ""}<br/><a href="/turismo/${p.slug}">Ver a atração</a>`);
+                marcadoresRef.current[p.slug] = marcador;
+            });
+        }
+        iniciar();
+        return () => { cancelado = true; };
+    }, [pontos]);
+
+    useEffect(() => {
+        if (selecionado && mapaRef.current && selecionado.latitude) {
+            mapaRef.current.setView([selecionado.latitude, selecionado.longitude], 15);
+            marcadoresRef.current[selecionado.slug]?.openPopup();
+        }
+    }, [selecionado]);
+
+    return <div ref={ref} className="w-full h-[500px] rounded-[3rem] z-0" />;
+}

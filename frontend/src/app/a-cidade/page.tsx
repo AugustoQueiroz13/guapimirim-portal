@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import MapaAtracoes from "../../components/MapaAtracoes";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import {
@@ -18,16 +19,14 @@ import { sendGAEvent } from '@next/third-parties/google'; // Importação do ras
 export default function ACidadePage() {
     // Dados para o Mapa Interativo de Pontos Turísticos
     const [selectedPonto, setSelectedPonto] = useState<any>(null);
-    const pontosTuristicos = [
-        { name: "Poço Verde (PARNASO)", coord: "Sede Guapimirim", icon: "🌊", x: "45%", y: "25%" },
-        { name: "Cachoeira do Vale da Lua", coord: "Barreira", icon: "🌙", x: "50%", y: "20%" },
-        { name: "Dedo de Deus", coord: "Serra dos Órgãos", icon: "⛰️", x: "35%", y: "10%" },
-        { name: "Poço do Padre", coord: "Barreira", icon: "🙏", x: "75%", y: "10%" },
-        { name: "PARNASO", coord: "Sede Guapimirim", icon: "🌊", x: "45%", y: "20%" },
-        { name: "Portal de Parada Modelo", coord: "Parada Modelo", icon: "📍", x: "50%", y: "35%" },
-        { name: "Portal de Guapimirim", coord: "Serra dos Órgãos", icon: "⛰️", x: "50%", y: "30%" },
-        { name: "Centro de Primatologia", coord: "Paraíso", icon: "🦧", x: "70%", y: "15%" },
-    ];
+    const [pontosTuristicos, setPontosTuristicos] = useState<any[]>([]);
+    useEffect(() => {
+        const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+        fetch(`${apiUrl}/api/turismo/`)
+            .then((r) => r.json())
+            .then((dados) => setPontosTuristicos(dados.filter((p: any) => p.latitude && p.longitude)))
+            .catch(() => {});
+    }, []);
 
     return (
         <div className="flex flex-col min-h-screen bg-[#F8FAF9]">
@@ -216,109 +215,34 @@ export default function ACidadePage() {
                                         key={i}
                                         onClick={() => {
                                             setSelectedPonto(ponto);
-                                            sendGAEvent({ event: 'map_interaction', value: ponto.name });
+                                            sendGAEvent({ event: 'map_interaction', value: ponto.nome });
                                         }}
-                                        className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3 group ${selectedPonto?.name === ponto.name
+                                        className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3 group ${selectedPonto?.slug === ponto.slug
                                             ? "bg-emerald-500 border-emerald-400 shadow-lg scale-[1.02]"
                                             : "bg-white/5 border-white/10 hover:bg-white/10"
                                             }`}
                                     >
-                                        <span className="text-2xl">{ponto.icon}</span>
+                                        <MapPin className="text-emerald-400 w-5 h-5 shrink-0" />
                                         <div>
-                                            <p className={`font-bold text-sm uppercase ${selectedPonto?.name === ponto.name ? "text-white" : "text-white/90"}`}>
-                                                {ponto.name}
+                                            <p className={`font-bold text-sm uppercase ${selectedPonto?.slug === ponto.slug ? "text-white" : "text-white/90"}`}>
+                                                {ponto.nome}
                                             </p>
-                                            <p className={`text-[10px] font-black uppercase ${selectedPonto?.name === ponto.name ? "text-emerald-100" : "text-emerald-400/60"}`}>
-                                                {ponto.coord}
+                                            <p className={`text-[10px] font-black uppercase ${selectedPonto?.slug === ponto.slug ? "text-emerald-100" : "text-emerald-400/60"}`}>
+                                                {ponto.bairro}
                                             </p>
                                         </div>
                                     </button>
                                 ))}
+                                {selectedPonto && (
+                                    <Link href={`/turismo/${selectedPonto.slug}`} className="block text-center bg-emerald-500 text-white font-black text-xs uppercase tracking-widest px-6 py-4 rounded-2xl mt-4">
+                                        Ver {selectedPonto.nome}
+                                    </Link>
+                                )}
                             </div>
 
-                            {/* Lado Direito: O Mapa Real */}
-                            <div className="w-full md:w-2/3 relative bg-emerald-50/30 overflow-hidden flex items-center justify-center p-4">
-                                {/* Base do Mapa com Zoom */}
-                                <div className="relative w-full h-full max-w-[600px] aspect-square">
-                                    <TransformWrapper
-                                        initialScale={1}
-                                        minScale={0.8}
-                                        maxScale={4}
-                                        centerOnInit={true}
-                                        wheel={{ step: 0.1 }}
-                                    >
-                                        {({ zoomIn, zoomOut, resetTransform }) => (
-                                            <>
-                                                {/* Controles de Zoom Flutuantes */}
-                                                <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
-                                                    <button onClick={() => zoomIn()} className="bg-white p-2 rounded-xl shadow-lg border border-emerald-100 hover:bg-emerald-50 text-emerald-700 transition-colors" title="Aumentar Zoom">
-                                                        <ZoomIn size={20} />
-                                                    </button>
-                                                    <button onClick={() => zoomOut()} className="bg-white p-2 rounded-xl shadow-lg border border-emerald-100 hover:bg-emerald-50 text-emerald-700 transition-colors" title="Diminuir Zoom">
-                                                        <ZoomOut size={20} />
-                                                    </button>
-                                                    <button onClick={() => resetTransform()} className="bg-white p-2 rounded-xl shadow-lg border border-emerald-100 hover:bg-emerald-50 text-emerald-700 transition-colors" title="Resetar Mapa">
-                                                        <Maximize size={20} />
-                                                    </button>
-                                                </div>
-
-                                                {/* Componente Transformável (Imagem + Markers) */}
-                                                <TransformComponent wrapperClass="w-full h-full" contentClass="w-full h-full">
-                                                    <div className="relative w-full h-full">
-                                                        <img
-                                                            src="/mapa_guapimirim.png"
-                                                            alt="Mapa de Guapimirim"
-                                                            className="w-full h-full object-contain drop-shadow-2xl cursor-grab active:cursor-grabbing"
-                                                        />
-
-                                                        {/* Marcadores Dinâmicos baseados em coordenadas % */}
-                                                        <AnimatePresence>
-                                                            {pontosTuristicos.map((ponto, index) => (
-                                                                <motion.div
-                                                                    key={index}
-                                                                    initial={{ scale: 0 }}
-                                                                    animate={{ scale: 1 }}
-                                                                    className="absolute cursor-pointer group"
-                                                                    style={{ top: ponto.y, left: ponto.x }}
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation(); // Evita que o click arraste o mapa
-                                                                        setSelectedPonto(ponto);
-                                                                    }}
-                                                                >
-                                                                    {/* Pin do Mapa */}
-                                                                    <div className={`relative -translate-x-1/2 -translate-y-1/2 flex flex-col items-center`}>
-                                                                        <div className={`p-2 rounded-full shadow-xl transition-all ${selectedPonto?.name === ponto.name ? "bg-emerald-500 scale-125 z-30" : "bg-white z-20"
-                                                                            }`}>
-                                                                            <MapPin size={16} className={selectedPonto?.name === ponto.name ? "text-white" : "text-emerald-600"} />
-                                                                        </div>
-
-                                                                        {/* Label flutuante no Pin */}
-                                                                        {selectedPonto?.name === ponto.name && (
-                                                                            <motion.div
-                                                                                initial={{ opacity: 0, y: 10 }}
-                                                                                animate={{ opacity: 1, y: -5 }}
-                                                                                className="absolute bottom-full mb-2 bg-[#1B3022] text-white text-[10px] font-black px-3 py-1 rounded-lg whitespace-nowrap shadow-2xl z-40 pointer-events-none"
-                                                                            >
-                                                                                {ponto.name}
-                                                                            </motion.div>
-                                                                        )}
-                                                                    </div>
-                                                                </motion.div>
-                                                            ))}
-                                                        </AnimatePresence>
-                                                    </div>
-                                                </TransformComponent>
-                                            </>
-                                        )}
-                                    </TransformWrapper>
-                                </div>
-
-                                {/* Overlay de instrução caso nada esteja selecionado */}
-                                {!selectedPonto && (
-                                    <div className="absolute inset-0 flex items-center justify-center bg-[#1B3022]/5 backdrop-blur-[2px] pointer-events-none">
-                                        <p className="text-[#1B3022]/40 font-black uppercase text-[10px] tracking-[0.3em]">Toque nos pontos para explorar</p>
-                                    </div>
-                                )}
+                            <div className="w-full md:w-2/3 relative p-4">
+                                <MapaAtracoes pontos={pontosTuristicos} selecionado={selectedPonto} />
+                                <p className="text-center text-gray-400 text-xs font-medium mt-3">{pontosTuristicos.length} atrações no mapa. Toque num ponto para abrir a página da atração.</p>
                             </div>
                         </div>
                     </section>
