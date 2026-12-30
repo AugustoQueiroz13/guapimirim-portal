@@ -49,7 +49,7 @@ export default function MapaAtracoes({ pontos, selecionado }: { pontos: any[]; s
                 limites.push([p.latitude, p.longitude]);
             });
             try {
-                const resp = await fetch("https://servicodados.ibge.gov.br/api/v3/malhas/municipios/3301850?formato=application/vnd.geo+json&qualidade=minima");
+                const resp = await fetch("/guapimirim-limite.geojson");
                 const geo = await resp.json();
                 const limite = L.geoJSON(geo, { style: { color: "#059669", weight: 3, fillOpacity: 0.05 } }).addTo(mapa);
                 if (!selecionado) mapa.fitBounds(limite.getBounds(), { padding: [20, 20] });
