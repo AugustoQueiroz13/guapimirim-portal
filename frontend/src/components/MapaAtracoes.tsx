@@ -22,28 +22,33 @@ export default function MapaAtracoes({ pontos, selecionado }: { pontos: any[]; s
                     document.body.appendChild(script);
                 });
             }
-            if (cancelado || !ref.current || mapaRef.current) return;
+            if (cancelado || !ref.current) return;
             const L = (window as any).L;
-            delete L.Icon.Default.prototype._getIconUrl;
-            L.Icon.Default.mergeOptions({
-                iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-                iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-                shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-            });
-            const mapa = L.map(ref.current);
-            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                attribution: "© OpenStreetMap",
-            }).addTo(mapa);
-            mapaRef.current = mapa;
-            const limites = pontos.filter((p) => p.latitude && p.longitude).map((p) => [p.latitude, p.longitude]);
-            if (limites.length) mapa.fitBounds(limites, { padding: [30, 30] });
-            else mapa.setView([-22.52, -42.99], 12);
+            if (!mapaRef.current) {
+                delete L.Icon.Default.prototype._getIconUrl;
+                L.Icon.Default.mergeOptions({
+                    iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+                    iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+                    shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+                });
+                const mapa = L.map(ref.current, { scrollWheelZoom: false }).setView([-22.52, -42.99], 12);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    attribution: "© OpenStreetMap",
+                }).addTo(mapa);
+                mapaRef.current = mapa;
+            }
+            const mapa = mapaRef.current;
+            Object.values(marcadoresRef.current).forEach((m: any) => m.remove());
+            marcadoresRef.current = {};
+            const limites: any[] = [];
             pontos.forEach((p) => {
                 if (!p.latitude || !p.longitude) return;
                 const marcador = L.marker([p.latitude, p.longitude]).addTo(mapa);
                 marcador.bindPopup(`<strong>${p.nome}</strong><br/>${p.bairro || ""}<br/><a href="/turismo/${p.slug}">Ver a atração</a>`);
                 marcadoresRef.current[p.slug] = marcador;
+                limites.push([p.latitude, p.longitude]);
             });
+            if (limites.length && !selecionado) mapa.fitBounds(limites, { padding: [30, 30] });
         }
         iniciar();
         return () => { cancelado = true; };
