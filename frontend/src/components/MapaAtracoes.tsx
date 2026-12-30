@@ -24,11 +24,14 @@ export default function MapaAtracoes({ pontos, selecionado }: { pontos: any[]; s
             }
             if (cancelado || !ref.current || mapaRef.current) return;
             const L = (window as any).L;
-            const mapa = L.map(ref.current).setView([-22.52, -42.99], 12);
+            const mapa = L.map(ref.current);
             L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
                 attribution: "© OpenStreetMap",
             }).addTo(mapa);
             mapaRef.current = mapa;
+            const limites = pontos.filter((p) => p.latitude && p.longitude).map((p) => [p.latitude, p.longitude]);
+            if (limites.length) mapa.fitBounds(limites, { padding: [30, 30] });
+            else mapa.setView([-22.52, -42.99], 12);
             pontos.forEach((p) => {
                 if (!p.latitude || !p.longitude) return;
                 const marcador = L.marker([p.latitude, p.longitude]).addTo(mapa);
