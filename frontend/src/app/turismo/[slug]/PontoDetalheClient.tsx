@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { MapPin, Navigation, ArrowLeft, Clock, Ticket, Mountain, Compass, AlertTriangle, ExternalLink, UtensilsCrossed, BedDouble } from "lucide-react";
 import Link from "next/link";
+import GaleriaLightbox from "../../../components/GaleriaLightbox";
 
 const ROTULOS_TIPO: Record<string, string> = {
     POCO_CACHOEIRA: "Poço / Cachoeira",
@@ -34,7 +35,7 @@ export default function PontoDetalhePage() {
     const [ponto, setPonto] = useState<any>(null);
     const [perto, setPerto] = useState<{ comer: any[]; dormir: any[] }>({ comer: [], dormir: [] });
     const [profissionais, setProfissionais] = useState<any[]>([]);
-    const [fotoAberta, setFotoAberta] = useState<string | null>(null);
+    const [fotoAberta, setFotoAberta] = useState<number | null>(null);
 
     useEffect(() => {
         const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
@@ -166,7 +167,7 @@ export default function PontoDetalhePage() {
                             <h2 className="text-2xl font-black text-emerald-950">Galeria de fotos</h2>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                 {[{ arquivo: ponto.foto }, ...(ponto.album || [])].filter((f: any) => f.arquivo || f).map((f: any, i: number) => (
-                                    <button key={i} onClick={() => setFotoAberta(f.arquivo || f)} className="overflow-hidden rounded-3xl">
+                                    <button key={i} onClick={() => setFotoAberta(i)} className="overflow-hidden rounded-3xl">
                                         <img src={f.arquivo || f} alt={`${ponto.nome} foto ${i + 1}`} className="h-48 w-full object-cover hover:scale-105 transition-transform duration-500" />
                                     </button>
                                 ))}
@@ -258,11 +259,13 @@ export default function PontoDetalhePage() {
                     </section>
                 )}
             </div>
-        {fotoAberta && (
-                <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setFotoAberta(null)}>
-                    <img src={fotoAberta} alt={ponto.nome} className="max-h-[90vh] max-w-full rounded-2xl" />
-                </div>
-            )}
+        <GaleriaLightbox
+                fotos={[{ arquivo: ponto.foto }, ...(ponto.album || [])].filter((f: any) => f.arquivo || f).map((f: any) => f.arquivo || f)}
+                indice={fotoAberta}
+                titulo={ponto.nome}
+                onFechar={() => setFotoAberta(null)}
+                onMudar={setFotoAberta}
+            />
         </main>
     );
 }

@@ -6,9 +6,10 @@ import { MapPin, Clock, Utensils, ArrowLeft, MessageCircle, ExternalLink, Instag
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { API_URL } from "../../lib/api";
+import GaleriaLightbox from "../../components/GaleriaLightbox";
 
 export default function PremiumPageClient({ estabelecimento, slug }: { estabelecimento: any, slug: string }) {
-    const [fotoAberta, setFotoAberta] = useState<string | null>(null);
+    const [fotoAberta, setFotoAberta] = useState<number | null>(null);
     if (!estabelecimento || !estabelecimento.destaque) {
         return (
             <div className="min-h-screen bg-[#F8FAF9] flex flex-col items-center justify-center text-center p-6">
@@ -226,7 +227,7 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
                                 <h3 className="text-xl font-black uppercase tracking-tighter text-[#1B3022] px-2">Galeria</h3>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {galeria.map((foto, index) => (
-                                        <button key={index} onClick={() => setFotoAberta(foto as string)} className={`rounded-3xl overflow-hidden shadow-md ${index === 0 && galeria.length === 3 ? 'sm:col-span-2 sm:h-72' : 'h-56'}`}>
+                                        <button key={index} onClick={() => setFotoAberta(index)} className={`rounded-3xl overflow-hidden shadow-md ${index === 0 && galeria.length === 3 ? 'sm:col-span-2 sm:h-72' : 'h-56'}`}>
                                             <img src={foto as string} alt={`Foto ${index + 1}`} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                                         </button>
                                     ))}
@@ -236,11 +237,13 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
                     </div>
                 </div>
             </main>
-            {fotoAberta && (
-                <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setFotoAberta(null)}>
-                    <img src={fotoAberta} alt={estabelecimento.nome} className="max-h-[90vh] max-w-full rounded-2xl" />
-                </div>
-            )}
+            <GaleriaLightbox
+                fotos={galeria as string[]}
+                indice={fotoAberta}
+                titulo={estabelecimento.nome}
+                onFechar={() => setFotoAberta(null)}
+                onMudar={setFotoAberta}
+            />
         </div>
     );
 }
