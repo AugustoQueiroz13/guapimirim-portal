@@ -5,7 +5,7 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import {
     Car, Bus, Map as MapIcon, ArrowRight, ArrowLeft,
-    MapPin, Navigation, Info, Smartphone, Fuel, Calculator, CheckCircle2, AlertTriangle, Train, Phone
+    MapPin, Navigation, Info, Smartphone, Fuel, Calculator, CheckCircle2, AlertTriangle, Train, Phone, Plane
 } from "lucide-react";
 import Link from "next/link";
 
@@ -73,6 +73,7 @@ export default function ComoChegarPage() {
                                 { label: "Vindo de Carro", id: "carro", icon: Car },
                                 { label: "Calculadora de Gastos", id: "calculadora", icon: Calculator },
                                 { label: "Transporte Público", id: "transporte", icon: Bus },
+                                { label: "Vindo de Longe", id: "vindo-de-longe", icon: Plane },
                                 { label: "Localização Geográfica", id: "localizacao", icon: MapIcon },
                             ].map((item) => (
                                 <button
@@ -282,6 +283,45 @@ export default function ComoChegarPage() {
                                     <DirectLine icon={<Bus />} title="Magé" line="800i (Viação Reginas)" />
                                 </div>
                             </div>
+                        </div>
+                    </section>
+
+
+                    {/* SEÇÃO: VINDO DE LONGE */}
+                    <section id="vindo-de-longe" className="scroll-mt-32 space-y-8">
+                        <div className="flex items-center gap-3">
+                            <div className="bg-[#1B3022] p-2 rounded-xl shadow-lg">
+                                <Plane className="text-emerald-500 w-8 h-8" />
+                            </div>
+                            <h2 className="text-[#1B3022] font-black uppercase tracking-tighter text-4xl">Vindo de Longe</h2>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <div className="bg-white p-10 rounded-[3rem] shadow-xl border border-emerald-50 space-y-4 text-balance">
+                                <h3 className="text-emerald-600 font-black text-xs uppercase tracking-widest italic">Aeroporto do Galeão (GIG)</h3>
+                                <p className="text-gray-600 leading-relaxed font-medium text-sm">
+                                    É o aeroporto mais próximo de Guapimirim, com voos nacionais e internacionais. São cerca de <span className="font-black text-[#1B3022]">65 km</span> até o Centro da cidade, em torno de 1h a 1h30 de carro pela Linha Vermelha, BR-040 e BR-116.
+                                </p>
+                            </div>
+                            <div className="bg-white p-10 rounded-[3rem] shadow-xl border border-emerald-50 space-y-4 text-balance">
+                                <h3 className="text-emerald-600 font-black text-xs uppercase tracking-widest italic">Aeroporto Santos Dumont (SDU)</h3>
+                                <p className="text-gray-600 leading-relaxed font-medium text-sm">
+                                    Recebe voos domésticos e fica no Centro do Rio de Janeiro. São cerca de <span className="font-black text-[#1B3022]">75 km</span> até Guapimirim, em torno de 1h20 a 1h40 de carro, atravessando o Centro da capital.
+                                </p>
+                            </div>
+                            <div className="bg-white p-10 rounded-[3rem] shadow-xl border border-emerald-50 space-y-4 text-balance">
+                                <h3 className="text-emerald-600 font-black text-xs uppercase tracking-widest italic">Rodoviária Novo Rio</h3>
+                                <p className="text-gray-600 leading-relaxed font-medium text-sm">
+                                    É o principal terminal rodoviário do Rio de Janeiro, com ônibus de todo o Brasil. São cerca de <span className="font-black text-[#1B3022]">73 km</span> até Guapimirim, em torno de 1h15 a 1h30 de carro.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="p-6 bg-emerald-50 rounded-[2rem] border border-emerald-100 flex gap-4 items-center shadow-sm">
+                            <Info className="text-emerald-600 w-6 h-6 flex-shrink-0" />
+                            <p className="text-[12px] text-emerald-900 font-bold italic leading-tight text-balance">
+                                Quem chega de avião ou de ônibus de longe segue para Guapimirim pelas opções já apresentadas nesta página: as rotas de carro e as linhas de transporte público. As distâncias são aproximadas, por estrada, até o Centro da cidade, e os tempos variam com o trânsito.
+                            </p>
                         </div>
                     </section>
 
