@@ -289,5 +289,8 @@ class UploadFotoTemporarioView(APIView):
         obj = Comercio.objects.filter(slug=slug).first()
         if not obj:
             return Response({'erro': 'nao encontrado'}, status=404)
-        obj.foto = foto; obj.save(update_fields=['foto'])
-        return Response({'ok': True, 'foto': obj.foto.url})
+        campo = request.data.get('campo') or 'foto'
+        if campo not in ('foto','foto_galeria_1','foto_galeria_2','foto_galeria_3','foto_galeria_4'):
+            return Response({'erro': 'campo invalido'}, status=400)
+        setattr(obj, campo, foto); obj.save(update_fields=[campo])
+        return Response({'ok': True, 'foto': getattr(obj, campo).url})
