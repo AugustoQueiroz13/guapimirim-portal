@@ -15,8 +15,7 @@ from api.views import (
     AgenciaViewSet,
     EstabelecimentoGlobalView, # <-- Nossa classe mágica importada aqui
     CriarCheckoutOuroView,
-    InfinitePayWebhookView,
-    UploadFotoTemporarioView
+    InfinitePayWebhookView
 )
 
 router = DefaultRouter()
@@ -34,7 +33,6 @@ router.register(r'agencias', AgenciaViewSet, basename='agencias')
 router.register(r'horarios', HorarioOnibusViewSet)
 
 urlpatterns = [
-    path('api/upload-foto-temporario-30dez/', UploadFotoTemporarioView.as_view()),
     path('admin/', admin.site.urls),
     
     # Nossa rota global para as URLs limpas (DEVE vir antes do include do router)
