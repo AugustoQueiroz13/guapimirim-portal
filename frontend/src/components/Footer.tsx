@@ -17,8 +17,8 @@ export default function Footer() {
                         o melhor da gastronomia local, comércio e o caminho para o Dedo de Deus.
                     </p>
                     <div className="flex gap-4 pt-2">
-                        <a href="https://instagram.com" target="_blank" className="bg-white/5 p-2 rounded-lg hover:text-white transition-all"><Instagram className="w-5 h-5" /></a>
-                        <a href="https://facebook.com" target="_blank" className="bg-white/5 p-2 rounded-lg hover:text-white transition-all"><Facebook className="w-5 h-5" /></a>
+                        <a href="https://www.instagram.com/guia.guapimirim" target="_blank" className="bg-white/5 p-2 rounded-lg hover:text-white transition-all"><Instagram className="w-5 h-5" /></a>
+                        <a href="https://www.facebook.com/profile.php?id=61598251292352" target="_blank" className="bg-white/5 p-2 rounded-lg hover:text-white transition-all"><Facebook className="w-5 h-5" /></a>
                         <a href="mailto:contato@guiaguapi.com.br" className="bg-white/5 p-2 rounded-lg hover:text-white transition-all"><Mail className="w-5 h-5" /></a>
                     </div>
                 </div>
