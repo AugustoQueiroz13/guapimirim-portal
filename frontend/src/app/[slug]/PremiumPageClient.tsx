@@ -7,6 +7,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { API_URL } from "../../lib/api";
 import GaleriaLightbox from "../../components/GaleriaLightbox";
+import CompartilharReportar from "../../components/CompartilharReportar";
 
 export default function PremiumPageClient({ estabelecimento, slug }: { estabelecimento: any, slug: string }) {
     const [fotoAberta, setFotoAberta] = useState<number | null>(null);
@@ -237,6 +238,7 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
                     </div>
                 </div>
             </main>
+            <CompartilharReportar titulo={estabelecimento.nome} />
             <GaleriaLightbox
                 fotos={galeria as string[]}
                 indice={fotoAberta}

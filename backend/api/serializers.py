@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Turismo, Comercio, TurismoFoto, Hospedagem, Gastronomia, HorarioOnibus, CadastroGratuito, Guia, Agencia
+from .models import Turismo, Comercio, TurismoFoto, Hospedagem, Gastronomia, HorarioOnibus, CadastroGratuito, Guia, Agencia, RelatoProblema
 
 class ComercioSerializer(serializers.ModelSerializer):
     class Meta:
@@ -41,7 +41,7 @@ class GastronomiaSerializer(serializers.ModelSerializer):
 
 class CadastroGratuitoSerializer(serializers.ModelSerializer):
     class Meta:
-        model = CadastroGratuito, Guia, Agencia
+        model = CadastroGratuito
         fields = '__all__'
 from .models import Evento
 class EventoSerializer(serializers.ModelSerializer):
@@ -61,3 +61,10 @@ class AgenciaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Agencia
         fields = '__all__'
+
+
+class RelatoProblemaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RelatoProblema
+        fields = '__all__'
+        read_only_fields = ['id', 'resolvido', 'criado_em']

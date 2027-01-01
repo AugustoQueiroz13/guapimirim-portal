@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { MapPin, Navigation, ArrowLeft, Clock, Ticket, Mountain, Compass, AlertTriangle, ExternalLink, UtensilsCrossed, BedDouble } from "lucide-react";
 import Link from "next/link";
 import GaleriaLightbox from "../../../components/GaleriaLightbox";
+import CompartilharReportar from "../../../components/CompartilharReportar";
 
 const ROTULOS_TIPO: Record<string, string> = {
     POCO_CACHOEIRA: "Poço / Cachoeira",
@@ -259,6 +260,7 @@ export default function PontoDetalhePage() {
                     </section>
                 )}
             </div>
+        <CompartilharReportar titulo={ponto.nome} />
         <GaleriaLightbox
                 fotos={[{ arquivo: ponto.foto }, ...(ponto.album || [])].filter((f: any) => f.arquivo || f).map((f: any) => f.arquivo || f)}
                 indice={fotoAberta}

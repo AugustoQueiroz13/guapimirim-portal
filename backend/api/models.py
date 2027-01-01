@@ -483,3 +483,27 @@ class Agencia(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class RelatoProblema(models.Model):
+    TIPO_CHOICES = [
+        ('INFORMACAO_ERRADA', 'Informação errada'),
+        ('HORARIO', 'Horário desatualizado'),
+        ('FOTO', 'Foto errada ou inadequada'),
+        ('FECHADO', 'Local fechado'),
+        ('OUTRO', 'Outro'),
+    ]
+    pagina_nome = models.CharField(max_length=200)
+    pagina_url = models.URLField(max_length=500)
+    tipo = models.CharField(max_length=30, choices=TIPO_CHOICES, default='OUTRO')
+    descricao = models.TextField()
+    nome_contato = models.CharField(max_length=150, blank=True)
+    contato = models.CharField(max_length=150, blank=True, help_text="E-mail ou telefone de quem relatou (opcional)")
+    resolvido = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-criado_em']
+
+    def __str__(self):
+        return f"{self.pagina_nome} - {self.get_tipo_display()}"

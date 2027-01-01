@@ -7,7 +7,7 @@ import os
 import requests
 import uuid
 
-from .models import Turismo, TurismoFoto, Hospedagem, Comercio, Gastronomia, HorarioOnibus, CadastroGratuito, Guia, Agencia
+from .models import Turismo, TurismoFoto, Hospedagem, Comercio, Gastronomia, HorarioOnibus, CadastroGratuito, Guia, Agencia, RelatoProblema
 from .serializers import (
     TurismoSerializer,
     HospedagemSerializer, 
@@ -16,7 +16,8 @@ from .serializers import (
     HorarioOnibusSerializer,
     CadastroGratuitoSerializer,
     GuiaSerializer,
-    AgenciaSerializer
+    AgenciaSerializer,
+    RelatoProblemaSerializer
 )
 
 # --- BUSCADOR GLOBAL DE SLUGS (Para URLs Limpas) ---
@@ -292,3 +293,16 @@ class AgenciaViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 
+
+
+
+# --- RELATO DE PROBLEMA (formulário público, leitura só com login) ---
+class RelatoProblemaViewSet(viewsets.ModelViewSet):
+    queryset = RelatoProblema.objects.all()
+    serializer_class = RelatoProblemaSerializer
+    http_method_names = ['post', 'get', 'patch', 'delete']
+
+    def get_permissions(self):
+        if self.action == 'create':
+            return [AllowAny()]
+        return [IsAuthenticated()]

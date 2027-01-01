@@ -15,7 +15,8 @@ from api.views import (
     AgenciaViewSet,
     EstabelecimentoGlobalView, # <-- Nossa classe mágica importada aqui
     CriarCheckoutOuroView,
-    InfinitePayWebhookView
+    InfinitePayWebhookView,
+    RelatoProblemaViewSet
 )
 
 router = DefaultRouter()
@@ -31,6 +32,7 @@ router.register(r'agencias', AgenciaViewSet, basename='agencias')
 
 # Corrigindo o conflito: agora o Next.js encontrará os horários de ônibus em /api/horarios/
 router.register(r'horarios', HorarioOnibusViewSet)
+router.register(r'relatos', RelatoProblemaViewSet, basename='relatos')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
