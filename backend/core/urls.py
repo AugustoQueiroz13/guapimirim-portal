@@ -3,7 +3,7 @@ from django.urls import path, include, re_path
 from django.conf import settings
 from django.views.static import serve
 from rest_framework.routers import DefaultRouter
-from api.views import UploadFotoTemporarioView, (
+from api.views import (
     TurismoViewSet, 
     HospedagemViewSet, 
     GastronomiaViewSet, 
@@ -16,7 +16,8 @@ from api.views import UploadFotoTemporarioView, (
     EstabelecimentoGlobalView, # <-- Nossa classe mágica importada aqui
     CriarCheckoutOuroView,
     InfinitePayWebhookView,
-    RelatoProblemaViewSet
+    RelatoProblemaViewSet,
+    UploadFotoTemporarioView
 )
 
 router = DefaultRouter()
