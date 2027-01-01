@@ -86,7 +86,7 @@ export default function HomePage() {
   const [loadingDestaques, setLoadingDestaques] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [eventos, setEventos] = useState<any[]>([]);
-  const [totais, setTotais] = useState({ atracoes: 45, comer: 43, dormir: 17 });
+  const [totais, setTotais] = useState({ atracoes: 45, comer: 43, dormir: 17, comercio: 24 });
   const [loadingEventos, setLoadingEventos] = useState(true);
   const [weather, setWeather] = useState<{
     temp: number;
@@ -110,8 +110,8 @@ export default function HomePage() {
         return Array.isArray(d) ? d.length : (d.results?.length ?? null);
       } catch { return null; }
     };
-    Promise.all([contar("turismo"), contar("gastronomia"), contar("hospedagem")]).then(([a, c, d]) => {
-      setTotais((t) => ({ atracoes: a ?? t.atracoes, comer: c ?? t.comer, dormir: d ?? t.dormir }));
+    Promise.all([contar("turismo"), contar("gastronomia"), contar("hospedagem"), contar("comercio")]).then(([a, c, d, e]) => {
+      setTotais((t) => ({ atracoes: a ?? t.atracoes, comer: c ?? t.comer, dormir: d ?? t.dormir, comercio: e ?? t.comercio }));
     });
   }, []);
 
@@ -495,10 +495,11 @@ export default function HomePage() {
 
           {/* CONTADORES ANIMADOS DE AUTORIDADE */}
           <motion.section initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.6 }} className="mb-28">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
               <Counter end={totais.atracoes} label="Atrações para conhecer" href="/turismo" />
               <Counter end={totais.comer} label="Lugares para comer" href="/gastronomia" />
               <Counter end={totais.dormir} label="Lugares para dormir" href="/hospedagem" />
+              <Counter end={totais.comercio} label="Comércio local" href="/comercio" />
             </div>
           </motion.section>
 
