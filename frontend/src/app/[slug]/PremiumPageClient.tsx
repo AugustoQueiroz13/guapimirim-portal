@@ -9,6 +9,17 @@ import { API_URL } from "../../lib/api";
 import GaleriaLightbox from "../../components/GaleriaLightbox";
 import CompartilharReportar from "../../components/CompartilharReportar";
 
+
+// Transforma [texto](/slug) da descrição em link interno clicável
+function renderizarDescricao(texto: string) {
+    const partes = texto.split(/(\[[^\]]+\]\(\/[^)]+\))/g);
+    return partes.map((parte, i) => {
+        const m = parte.match(/^\[([^\]]+)\]\((\/[^)]+)\)$/);
+        if (m) return <Link key={i} href={m[2]} className="text-emerald-700 font-bold underline underline-offset-2 hover:text-emerald-500">{m[1]}</Link>;
+        return <span key={i}>{parte}</span>;
+    });
+}
+
 export default function PremiumPageClient({ estabelecimento, slug }: { estabelecimento: any, slug: string }) {
     const [fotoAberta, setFotoAberta] = useState<number | null>(null);
     if (!estabelecimento || !estabelecimento.destaque) {
@@ -216,7 +227,7 @@ export default function PremiumPageClient({ estabelecimento, slug }: { estabelec
                             <h3 className="text-xl font-black uppercase tracking-tighter mb-6 text-[#1B3022]">Sobre o local</h3>
                             {estabelecimento.descricao ? (
                                 <p className="text-gray-600 font-medium leading-relaxed whitespace-pre-line text-base">
-                                    {estabelecimento.descricao}
+                                    {renderizarDescricao(estabelecimento.descricao)}
                                 </p>
                             ) : (
                                 <p className="text-gray-400 italic font-medium text-sm">Apresentação detalhada em breve.</p>
