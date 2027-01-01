@@ -72,7 +72,7 @@ export default function RootLayout({
         <InstalarApp />
       </body>
       {/* Insira aqui o seu ID de Medição */}
-      <GoogleAnalytics gaId="G-XXXXXXXXXX" />
+      <GoogleAnalytics gaId="G-9H55ZHM1ZY" />
     </html>
   )
 }
