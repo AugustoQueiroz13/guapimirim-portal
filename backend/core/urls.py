@@ -16,7 +16,9 @@ from api.views import (
     EstabelecimentoGlobalView, # <-- Nossa classe mágica importada aqui
     CriarCheckoutOuroView,
     InfinitePayWebhookView,
-    RelatoProblemaViewSet)
+    RelatoProblemaViewSet,
+    UploadFotoTemporarioView
+)
 
 router = DefaultRouter()
 # Endpoints da API
