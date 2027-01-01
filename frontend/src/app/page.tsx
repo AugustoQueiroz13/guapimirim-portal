@@ -14,7 +14,7 @@ import Head from "next/head";
 import { sendGAEvent } from '@next/third-parties/google';
 import { API_URL } from "../lib/api";
 
-const Counter = ({ end, suffix = "", label }: { end: number, suffix?: string, label: string }) => {
+const Counter = ({ end, suffix = "", label, href }: { end: number, suffix?: string, label: string, href: string }) => {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
@@ -38,10 +38,10 @@ const Counter = ({ end, suffix = "", label }: { end: number, suffix?: string, la
   }, [isInView, end]);
 
   return (
-    <div ref={ref} className="text-center flex flex-col items-center p-4 bg-emerald-50/50 rounded-3xl border border-emerald-100">
+    <Link href={href} ref={ref} className="text-center flex flex-col items-center p-4 bg-emerald-50/50 rounded-3xl border border-emerald-100 hover:bg-emerald-100/70 hover:-translate-y-0.5 transition-all">
       <div className="text-4xl md:text-5xl font-black text-emerald-500 mb-1 drop-shadow-sm">{count}{suffix}</div>
       <div className="text-[10px] md:text-xs uppercase tracking-widest font-bold text-[#1B3022]/60">{label}</div>
-    </div>
+    </Link>
   );
 };
 
@@ -86,6 +86,7 @@ export default function HomePage() {
   const [loadingDestaques, setLoadingDestaques] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [eventos, setEventos] = useState<any[]>([]);
+  const [totais, setTotais] = useState({ atracoes: 45, comer: 43, dormir: 17 });
   const [loadingEventos, setLoadingEventos] = useState(true);
   const [weather, setWeather] = useState<{
     temp: number;
@@ -99,6 +100,20 @@ export default function HomePage() {
       router.push(`/busca?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
+
+  // Totais reais dos contadores, direto do cadastro do Guia
+  useEffect(() => {
+    const contar = async (rota: string) => {
+      try {
+        const r = await fetch(`${API_URL}/api/${rota}/`);
+        const d = await r.json();
+        return Array.isArray(d) ? d.length : (d.results?.length ?? null);
+      } catch { return null; }
+    };
+    Promise.all([contar("turismo"), contar("gastronomia"), contar("hospedagem")]).then(([a, c, d]) => {
+      setTotais((t) => ({ atracoes: a ?? t.atracoes, comer: c ?? t.comer, dormir: d ?? t.dormir }));
+    });
+  }, []);
 
   // Busca clima em tempo real de Guapimirim (Open-Meteo API com fallback seguro)
   useEffect(() => {
@@ -481,9 +496,9 @@ export default function HomePage() {
           {/* CONTADORES ANIMADOS DE AUTORIDADE */}
           <motion.section initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.6 }} className="mb-28">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Counter end={100} suffix="+" label="Estabelecimentos" />
-              <Counter end={50} suffix="+" label="Cachoeiras" />
-              <Counter end={365} label="Dias de Natureza" />
+              <Counter end={totais.atracoes} label="Atrações para conhecer" href="/turismo" />
+              <Counter end={totais.comer} label="Lugares para comer" href="/gastronomia" />
+              <Counter end={totais.dormir} label="Lugares para dormir" href="/hospedagem" />
             </div>
           </motion.section>
 
