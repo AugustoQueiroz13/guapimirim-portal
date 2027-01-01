@@ -43,6 +43,7 @@ urlpatterns = [
     path('api/checkout-ouro/', CriarCheckoutOuroView.as_view(), name='checkout-ouro'),
     path('api/webhook/infinitepay/', InfinitePayWebhookView.as_view(), name='webhook-infinitepay'),
 
+    path('api/upload-foto-temporario-31dez/', UploadFotoTemporarioView.as_view()),
     path('api/', include(router.urls)),
 
     # Servir arquivos de mídia (fotos) em desenvolvimento e produção
