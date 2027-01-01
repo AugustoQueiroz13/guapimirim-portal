@@ -118,11 +118,16 @@ export default function PontoDetalhePage() {
 
             <div className="max-w-4xl mx-auto px-6 -mt-10 relative z-10 space-y-12">
                 <div className="bg-white p-12 rounded-[4rem] shadow-2xl border border-emerald-50 space-y-8">
-                    <div className="flex flex-wrap gap-4 items-center border-b border-emerald-50 pb-6">
-                        <div className="flex items-center gap-2 text-emerald-600 font-black text-xs uppercase tracking-widest">
-                            <MapPin size={16} /> {ponto.bairro}
-                        </div>
-                        {ponto.endereco && <span className="text-gray-500 text-xs font-medium">{ponto.endereco}</span>}
+                    <div className="border-b border-emerald-50 pb-6 space-y-1">
+                        <p className="flex items-center gap-2 text-emerald-600 font-black text-[10px] uppercase tracking-widest">
+                            <MapPin size={14} /> Onde fica
+                        </p>
+                        <p className="text-[#1B3022] font-black text-lg leading-snug">
+                            {ponto.endereco || ponto.bairro}
+                            {ponto.endereco && ponto.bairro && !ponto.endereco.includes(ponto.bairro) && (
+                                <span className="text-gray-500 font-bold text-sm"> · {ponto.bairro}, Guapimirim</span>
+                            )}
+                        </p>
                     </div>
 
                     {ficha.length > 0 && (
