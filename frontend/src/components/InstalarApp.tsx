@@ -25,8 +25,7 @@ export default function InstalarApp() {
   return (
     <div style={{ position: 'fixed', left: 12, right: 12, bottom: 12, zIndex: 60, background: '#166534', color: '#fff', borderRadius: 14, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
       <div style={{ flex: 1, fontSize: 14, lineHeight: 1.35 }}>
-        <strong>Instale o Guia Guapimirim</strong><br />
-        Ícone na tela inicial e acesso rápido, até sem internet nas páginas já abertas.
+        <strong>Baixe o app do Guia</strong>
       </div>
       <button
         onClick={async () => { evento.prompt(); await evento.userChoice; setVisivel(false); }}
