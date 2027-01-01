@@ -1,6 +1,7 @@
 import { GoogleAnalytics } from '@next/third-parties/google'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import InstalarApp from '../components/InstalarApp'
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -19,9 +20,15 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://guiaguapimirim.com.br",
   },
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icon.svg",
-    apple: "/icon.svg",
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Guia Guapi",
   },
   openGraph: {
     type: "website",
@@ -62,6 +69,7 @@ export default function RootLayout({
         <Header />
         {children}
         <Footer />
+        <InstalarApp />
       </body>
       {/* Insira aqui o seu ID de Medição */}
       <GoogleAnalytics gaId="G-XXXXXXXXXX" />
