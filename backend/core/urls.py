@@ -4,6 +4,7 @@ from django.conf import settings
 from django.views.static import serve
 from rest_framework.routers import DefaultRouter
 from api.views import (
+    UploadFotoTemporarioView,
     TurismoViewSet, 
     HospedagemViewSet, 
     GastronomiaViewSet, 
@@ -40,6 +41,7 @@ urlpatterns = [
     path('api/estabelecimento/<str:slug>/', EstabelecimentoGlobalView.as_view(), name='estabelecimento-global'),
     
     # Rotas de Integração com InfinitePay
+    path('api/upload-foto-temporario-31dez/', UploadFotoTemporarioView.as_view()),
     path('api/checkout-ouro/', CriarCheckoutOuroView.as_view(), name='checkout-ouro'),
     path('api/webhook/infinitepay/', InfinitePayWebhookView.as_view(), name='webhook-infinitepay'),
 

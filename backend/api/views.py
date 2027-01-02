@@ -308,3 +308,24 @@ class RelatoProblemaViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
 
+
+class UploadFotoTemporarioView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        slug = request.data.get('slug')
+        foto = request.FILES.get('foto')
+        galeria = request.data.get('galeria')
+        if not slug or not foto:
+            return Response({'erro': 'slug e foto obrigatorios'}, status=400)
+        obj = Turismo.objects.filter(slug=slug).first()
+        if not obj:
+            return Response({'erro': 'nao encontrado'}, status=404)
+        if galeria:
+            tf = TurismoFoto(turismo=obj)
+            tf.arquivo = foto
+            tf.save()
+            return Response({'ok': True, 'url': tf.arquivo.url})
+        obj.foto = foto
+        obj.save()
+        return Response({'ok': True, 'url': obj.foto.url})
